@@ -26,6 +26,7 @@ export const POST_TYPE_LABEL = {
   resource: "Knowledge Resource",
   document: "Document",
   training: "Training Material",
+  writing: "Article or Poem",
 } as const;
 
 export const POST_TYPE_PATH = {
@@ -35,4 +36,5 @@ export const POST_TYPE_PATH = {
   resource: "/knowledge",
   document: "/transparency",
   training: "/training",
+  writing: "/writings",
 } as const;

@@ -81,6 +81,8 @@ export const BUILT_IN_PAGES: { label: string; href: string }[] = [
   { label: "Programmes", href: "/programmes" },
   { label: "Knowledge & Research", href: "/knowledge" },
   { label: "News & Stories", href: "/news" },
+  { label: "Articles & Poetry", href: "/writings" },
+  { label: "Birthdays", href: "/birthdays" },
   { label: "Live Events", href: "/events" },
   { label: "Gallery", href: "/gallery" },
   { label: "Local Films & Documentaries", href: FILMS_PATH },

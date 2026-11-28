@@ -131,6 +131,7 @@ export const SCHEMA: Record<TableName, Record<string, ColType>> = {
     id: "text", kind: "text", ref_id: "text", title: "text", text: "text", link: "text", image: "text", pages: "text",
     active: "bool", sort: "int", starts_on: "text", ends_on: "text", created_by_name: "text", created_at: "text", updated_at: "text",
   },
+  birthdays: { id: "text", name: "text", role: "text", photo: "text", month: "int", day: "int", note: "text", active: "bool", created_at: "text" },
 };
 
 const SQL_TYPE: Record<ColType, string> = { text: "TEXT NOT NULL DEFAULT ''", bool: "BOOLEAN NOT NULL DEFAULT false", int: "INTEGER NOT NULL DEFAULT 0" };

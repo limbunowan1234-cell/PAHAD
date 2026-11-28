@@ -16,6 +16,8 @@ export const HERO_PAGES = {
   programmes: { label: "Programmes", path: "/programmes", fallback: "/images/drawing-svda-1.jpg" },
   knowledge: { label: "Knowledge & Research", path: "/knowledge", fallback: "/images/general-meeting.jpg" },
   news: { label: "News & Stories", path: "/news", fallback: "" },
+  writings: { label: "Articles & Poetry", path: "/writings", fallback: "/images/hills-mural.jpg" },
+  birthdays: { label: "Birthdays", path: "/birthdays", fallback: "/images/general-meeting.jpg" },
   events: { label: "Live Events", path: "/events", fallback: "/images/naksha-2.jpg" },
   gallery: { label: "Gallery", path: "/gallery", fallback: "/images/naksha-3.jpg" },
   films: { label: "Local Films & Documentaries", path: "/films", fallback: "/images/kanchenjunga-gaurav.jpg" },

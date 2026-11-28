@@ -19,6 +19,7 @@ const CATEGORY_HINT: Record<PostType, string> = {
   resource: "e.g. Report, Publication, Learning material",
   document: "e.g. Constitution v1.0, Policy, Annual report",
   training: "e.g. Orientation, Field guide, Facilitator notes",
+  writing: "Article, Poem, Essay or Story",
 };
 
 /** Picking this in the Type list opens the Videos module instead (videos aren't a post type). */

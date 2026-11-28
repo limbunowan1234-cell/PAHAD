@@ -112,6 +112,14 @@ export async function getHeroOverride(key: HeroKey): Promise<HeroOverride> {
   return { ...parseHeroText(text?.value), video: v?.on ? v.id : undefined };
 }
 
+/** Active birthdays (day and month only), for the Birthdays page and the home page. */
+export async function getBirthdays() {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("birthdays");
+  return (await db.all("birthdays")).filter((b) => b.active);
+}
+
 export async function getTeam() {
   "use cache";
   cacheLife("hours");

@@ -38,7 +38,7 @@ const pages: [path: string, priority: number, changeFrequency: Freq][] = [
 ];
 
 /** Post types that have their own detail page. Documents are listed on /transparency only. */
-const detailTypes: PostType[] = ["news", "event", "programme", "resource"];
+const detailTypes: PostType[] = ["news", "event", "programme", "resource", "writing"];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const url = (path: string) => new URL(path, site.url).toString();

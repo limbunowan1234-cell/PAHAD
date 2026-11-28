@@ -15,6 +15,7 @@ import { HERO_PAGES, heroSettingId, heroTextId, heroVideoId, type HeroKey } from
 import { parseYouTubeId } from "@/lib/youtube";
 import { TEAM_SECTIONS, type MemberStatus, type Post, type PostStatus, type PostVisibility, type PostType, type PublicUser, type Role, type TaskStatus, type TeamSection } from "@/lib/types";
 import { slugify } from "@/lib/utils";
+import { validDay } from "@/lib/birthdays";
 import { interestsFromText, MAX_INTEREST_LENGTH, MAX_INTERESTS, memberCategoryFromForm, MEMBERSHIP_INTERESTS_SETTING, parseInterests } from "@/lib/membership";
 import { trainingAudience } from "@/lib/training";
 import { canApprovePublic } from "@/lib/plus/access";
@@ -62,7 +63,7 @@ export async function logout() {
 }
 
 // ------------------------------------------------------------------ content
-const POST_TYPES: PostType[] = ["news", "event", "programme", "resource", "document", "training"];
+const POST_TYPES: PostType[] = ["news", "event", "programme", "resource", "document", "training", "writing"];
 
 export async function savePost(_prev: ActionState, fd: FormData): Promise<ActionState> {
   const result = await guarded("content.create", async (user) => {
@@ -457,6 +458,39 @@ export async function resetHeroImage(key: HeroKey) {
     await log(user, "reset banner", "page", key, HERO_PAGES[key].label);
     updateTag("settings");
     return `${HERO_PAGES[key].label} banner reset to the default.`;
+  });
+}
+
+// ------------------------------------------------------------------ birthdays (public Birthdays page)
+export async function saveBirthday(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  return guarded("people.manage", async (user) => {
+    const id = str(fd, "id", 60);
+    const name = str(fd, "name", 120);
+    const month = Number(str(fd, "month", 2));
+    const day = Number(str(fd, "day", 2));
+    if (name.length < 2) throw new Error("Please enter the name.");
+    if (!validDay(month, day)) throw new Error("Choose a valid day and month.");
+    const photoLink = safeUrl(str(fd, "photo_link", 500));
+    const photo = (await fileFrom(fd, "photo_file", "images")) ?? (photoLink ? toImageUrl(photoLink, 600) : str(fd, "photo", 500));
+    const data = { name, month, day, photo, role: str(fd, "role", 120), note: str(fd, "note", 200), active: fd.get("active") !== "off" };
+    if (id) {
+      if (!(await db.get("birthdays", id))) throw new Error("This birthday no longer exists.");
+      await db.update("birthdays", id, data);
+    } else await db.insert("birthdays", { ...data, id: newId(), created_at: now() });
+    await log(user, id ? "updated" : "added", "birthday", id, `${name} (${day}/${month})`);
+    updateTag("birthdays");
+    return id ? "Saved." : `${name}'s birthday added.`;
+  });
+}
+
+export async function deleteBirthday(id: string): Promise<ActionState> {
+  return guarded("people.manage", async (user) => {
+    const b = await db.get("birthdays", id);
+    if (!b) throw new Error("This birthday no longer exists.");
+    await db.remove("birthdays", id);
+    await log(user, "deleted", "birthday", id, b.name);
+    updateTag("birthdays");
+    return `${b.name}'s birthday removed.`;
   });
 }
 

@@ -67,7 +67,7 @@ export type User = {
 };
 export type PublicUser = Omit<User, "password_hash">;
 
-export type PostType = "news" | "event" | "programme" | "resource" | "document" | "training";
+export type PostType = "news" | "event" | "programme" | "resource" | "document" | "training" | "writing";
 export type PostStatus = "draft" | "pending" | "published";
 /** Who can read a published post. "" (older posts) counts as public. "internal" = admins only, inside the dashboard. */
 export type PostVisibility = "public" | "members" | "internal";
@@ -583,6 +583,21 @@ export type Translation = {
   updated_at: string;
 };
 
+/** A member's birthday for the Birthdays page. Only the day and month are kept (never the year). */
+export type Birthday = {
+  id: string;
+  name: string;
+  /** e.g. "Treasurer, Governing Body" or "Youth volunteer, Kurseong". */
+  role: string;
+  photo: string;
+  month: number;
+  day: number;
+  /** A short line shown with the wish (optional). */
+  note: string;
+  active: boolean;
+  created_at: string;
+};
+
 /** Small key/value settings, e.g. "hero:about" → image URL. */
 export type Setting = {
   id: string;
@@ -708,5 +723,6 @@ export type Tables = {
   plus_notifications: PlusNotification;
   pages: CustomPage;
   translations: Translation;
+  birthdays: Birthday;
 };
 export type TableName = keyof Tables;

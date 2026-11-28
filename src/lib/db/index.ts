@@ -190,7 +190,7 @@ function fileBackend(): Backend {
       })),
       settings: [{ id: "migration:team-carousel-defaults-v1", value: new Date().toISOString(), updated_by: "system", created_at: new Date().toISOString() }],
       activity: [],
-      notifications: [], finance: [], finance_requests: [], outbox: [], units: seedUnits(), meetings: [], resolutions: [], circulars: [], pages: [], translations: [],
+      notifications: [], finance: [], finance_requests: [], outbox: [], units: seedUnits(), meetings: [], resolutions: [], circulars: [], pages: [], translations: [], birthdays: [],
       videos: [], featured: [], polls: [], poll_voters: [], poll_receipts: [], ballots: [], password_resets: [],
       plus_users: [], plus_tokens: [], plus_posts: [], plus_flags: [], plus_blocks: [], approvals: [], plus_passes: [], plus_likes: [], plus_saves: [], plus_push: [], plus_organisers: [], plus_orders: [], plus_payouts: [], plus_follows: [], plus_supports: [], plus_notifications: [],
     };
