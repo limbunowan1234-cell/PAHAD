@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { GalleryGrid } from "@/components/site/GalleryGrid";
 import { PageFeatures } from "@/components/site/PageFeatures";
-import { EmptyState, PageHero, PostCard, SectionHeading, TextLink } from "@/components/site/ui";
-import { VideoPlayer } from "@/components/site/VideoPlayer";
-import { WatchOnYouTube } from "@/components/site/WatchOnYouTube";
+import { EmptyState, PostCard, SectionHeading, TextLink } from "@/components/site/ui";
+import { FrameShowcase, type FrameVideo } from "@/components/site/FrameShowcase";
 import { getFilmVideos, getMedia, getModule, getPublishedPosts } from "@/lib/data";
 import { limited, visibleSections, type ModuleSection } from "@/lib/modules";
 import { pageMetadata } from "@/lib/seo";
@@ -16,16 +14,22 @@ export const metadata: Metadata = pageMetadata({
   path: "/frame",
 });
 
-const ANCHOR: Record<string, string> = { news: "news", films: "films", photos: "photos" };
+const ANCHOR: Record<string, string> = { news: "news", photos: "photos" };
+const SHOWCASE = new Set(["hero", "showcase", "contributors", "rows"]);
 
-/** FRAME: the one page for all of PAHAD's media and videos. Sections are arranged in Admin → FRAME. */
+/** FRAME: the one page for all of PAHAD's media and videos: a streaming-style showcase, then news, photos and partners. Arranged in Admin → FRAME. */
 export default async function FramePage() {
   const [config, news, films, media] = await Promise.all([getModule("frame"), getPublishedPosts("news"), getFilmVideos(), getMedia()]);
   const sections = visibleSections(config);
-  const jump = sections.filter((s) => ANCHOR[s.key]);
+  const showcase = sections.filter((s) => SHOWCASE.has(s.key));
+  const rest = sections.filter((s) => !SHOWCASE.has(s.key));
+  const frameVideos: FrameVideo[] = films.map((v) => ({
+    id: v.id, youtubeId: v.youtube_id, title: v.title, description: v.description, category: v.category ?? "", contributor: v.contributor ?? "",
+    credit: v.credit ?? "", duration: v.duration ?? "", year: v.year ?? "", poster: v.poster ?? "", featured: Boolean(v.featured),
+  }));
 
   const render = (s: ModuleSection, i: number) => {
-    const tinted = i % 2 === 1;
+    const tinted = i % 2 === 0;
     const head = (more?: { href: string; label: string }) => (
       <div className="flex flex-wrap items-end justify-between gap-4">
         <SectionHeading eyebrow={s.eyebrow} title={s.title} />
@@ -45,26 +49,6 @@ export default async function FramePage() {
           <div className="mt-10">
             {items.length ? <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{items.map((p) => <PostCard key={p.id} post={p} />)}</div>
               : <EmptyState title="No news yet">Announcements and stories will appear here.</EmptyState>}
-          </div>
-        </>);
-      }
-      case "films": {
-        const items = limited(films, s);
-        return wrap(<>
-          {head()}
-          <div className="mt-10">
-            {items.length ? (
-              <ul className="grid gap-10 md:grid-cols-2">
-                {items.map((v) => (
-                  <li key={v.id} id={`film-${v.id}`} className="scroll-mt-28">
-                    <VideoPlayer id={v.youtube_id} title={v.title} />
-                    <h3 className="mt-4 text-xl font-medium text-teal">{v.title}</h3>
-                    {v.description && <p className="mt-1 text-muted">{v.description}</p>}
-                    <WatchOnYouTube id={v.youtube_id} title={v.title} />
-                  </li>
-                ))}
-              </ul>
-            ) : <EmptyState title="No films yet">Films and documentaries will appear here as they are added.</EmptyState>}
           </div>
         </>);
       }
@@ -100,10 +84,9 @@ export default async function FramePage() {
 
   return (
     <>
-      <PageHero page="frame" eyebrow="FRAME · PAHAD Media" title="Our hills, in frame." intro="News, films, photos and stories from PAHAD and the communities of the Darjeeling and Kalimpong hills, the Terai and the Dooars.">
-        {jump.map((s) => <Link key={s.key} href={`#${ANCHOR[s.key]}`} className="btn btn-outline">{s.title}</Link>)}
-      </PageHero>
-      {sections.map(render)}
+      <h1 className="sr-only">FRAME · PAHAD Media</h1>
+      {showcase.length > 0 && <FrameShowcase videos={frameVideos} sections={showcase} />}
+      {rest.map(render)}
     </>
   );
 }

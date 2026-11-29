@@ -67,7 +67,7 @@ export default async function ModuleAdmin({ params }: PageProps<"/admin/modules/
       </div>
 
       <Notice>
-        Banner photo, title and video: <Link href="/admin/page-images" className="font-semibold underline">Page Banners</Link>.
+        {key === "frame" ? "Each video's category, maker, credit, length, poster and hero feature are set in Videos. " : key === "tatwa" ? "Books are the Article, Poem and Research / Resource posts in Content; a post's cover photo becomes its book cover. " : "PAHAD events are added in Content → Event; their cover photo shows on the card. "}
         Feature any post or video on this page: <Link href="/admin/featured" className="font-semibold underline">Featured</Link> and <Link href="/admin/videos" className="font-semibold underline">Videos</Link> (tick &ldquo;{m.label}&rdquo; under pages).
       </Notice>
 

@@ -15,8 +15,6 @@ export const HERO_PAGES = {
   "our-work": { label: "Our Work", path: "/our-work", fallback: "/images/cloth-donation.jpg" },
   programmes: { label: "Programmes", path: "/programmes", fallback: "/images/drawing-svda-1.jpg" },
   knowledge: { label: "Knowledge & Research", path: "/knowledge", fallback: "/images/general-meeting.jpg" },
-  tatwa: { label: "TATWA Library", path: "/tatwa", fallback: "/images/general-meeting.jpg" },
-  frame: { label: "FRAME (Media)", path: "/frame", fallback: "/images/naksha-3.jpg" },
   news: { label: "News & Stories", path: "/news", fallback: "" },
   writings: { label: "Articles & Poetry (article pages)", path: "/writings", fallback: "/images/hills-mural.jpg" },
   birthdays: { label: "Birthdays", path: "/birthdays", fallback: "/images/general-meeting.jpg" },

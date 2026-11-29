@@ -267,6 +267,14 @@ export type Video = {
   /** Central ON/OFF switch: off hides it from every page without deleting it. */
   visible: boolean;
   sort: number;
+  /** FRAME: kind of video (Short Film, Documentary…), who made it, credit line, length, year, optional poster and hero feature. */
+  category: string;
+  contributor: string;
+  credit: string;
+  duration: string;
+  year: string;
+  poster: string;
+  featured: boolean;
   submitted_by: string;
   submitted_by_name: string;
   reviewed_by_name: string;

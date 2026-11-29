@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Cormorant_Garamond } from "next/font/google";
 import { Suspense } from "react";
-import { LibraryBrowser, type LibraryItem } from "@/components/site/LibraryBrowser";
 import { PageFeatures } from "@/components/site/PageFeatures";
 import { MembersOnlyGrid } from "@/components/site/posts";
-import { PageHero, SectionHeading } from "@/components/site/ui";
+import { TatwaCatalog, type Book } from "@/components/site/TatwaCatalog";
 import { getModule, getPublishedPosts } from "@/lib/data";
-import { limited, visibleSections, type ModuleSection } from "@/lib/modules";
+import { visibleSections, type ModuleSection } from "@/lib/modules";
 import { pageMetadata } from "@/lib/seo";
 import { formatDate, POST_TYPE_PATH } from "@/lib/utils";
+
+const cormorant = Cormorant_Garamond({ variable: "--font-cormorant", subsets: ["latin"], weight: ["400", "500", "600"], display: "swap" });
 
 export const metadata: Metadata = pageMetadata({
   title: "TATWA Library · Articles, Poetry & Research",
@@ -16,55 +18,25 @@ export const metadata: Metadata = pageMetadata({
   path: "/tatwa",
 });
 
-const SHELVES = [
-  ["Articles & poetry", "Essays, stories and poems by PAHAD members and writers from the hills."],
-  ["Research", "Studies and reports that clarify local conditions, challenges and opportunities."],
-  ["Resources", "Documentation and learning materials anyone can use in their own work."],
-];
+const CATALOG = new Set(["catalog", "pillars", "list"]);
 
-/** TATWA: every piece of written content in one searchable library. Sections are arranged in Admin → TATWA. */
+/** TATWA: every piece of written content as a revolving book catalog. Arranged in Admin → TATWA. */
 export default async function TatwaPage() {
   const [config, writings, resources] = await Promise.all([getModule("tatwa"), getPublishedPosts("writing"), getPublishedPosts("resource")]);
   const all = [...writings, ...resources].sort((a, b) => (b.published_at || b.created_at).localeCompare(a.published_at || a.created_at));
+  const books: Book[] = all.map((p) => ({
+    id: p.id, title: p.title, author: p.author_name, category: p.category, kind: p.type === "writing" ? "Articles & poetry" : "Research & resources",
+    excerpt: p.excerpt, href: `${POST_TYPE_PATH[p.type]}/${p.slug}`, file: p.file_url, cover: p.cover, date: formatDate(p.published_at || p.created_at),
+  }));
+  const sections = visibleSections(config);
+  const catalog = sections.filter((s) => CATALOG.has(s.key));
 
-  const render = (s: ModuleSection, i: number) => {
-    const tinted = i % 2 === 1 ? "bg-sand" : "";
+  const render = (s: ModuleSection) => {
     switch (s.key) {
-      case "shelves":
-        return (
-          <section key={s.key} className={`py-14 ${tinted}`}>
-            <div className="container-page">
-              <SectionHeading eyebrow={s.eyebrow} title={s.title} />
-              <div className="mt-8 grid gap-6 md:grid-cols-3">
-                {SHELVES.map(([t, d], n) => (
-                  <div key={t} className="rounded-[var(--radius-card)] border border-line bg-white p-6">
-                    <span className="text-sm font-bold text-coral-700">0{n + 1}</span>
-                    <h3 className="mt-2 text-2xl font-medium text-teal">{t}</h3>
-                    <p className="mt-2 leading-relaxed text-muted">{d}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-        );
-      case "library": {
-        const items: LibraryItem[] = limited(all, s).map((p) => ({
-          id: p.id, title: p.title, excerpt: p.excerpt, category: p.category, kind: p.type === "writing" ? "Articles & poetry" : "Research & resources",
-          href: `${POST_TYPE_PATH[p.type]}/${p.slug}`, date: formatDate(p.published_at || p.created_at), file: Boolean(p.file_url),
-        }));
-        return (
-          <section key={s.key} id="library" className={`scroll-mt-28 py-16 ${tinted}`}>
-            <div className="container-page">
-              <SectionHeading eyebrow={s.eyebrow} title={s.title} />
-              <div className="mt-8"><LibraryBrowser items={items} /></div>
-            </div>
-          </section>
-        );
-      }
       case "members":
         return (
           <Suspense key={s.key} fallback={null}>
-            <section className={`py-4 ${tinted}`}><div className="container-page"><MembersOnlyGrid type="resource" /><MembersOnlyGrid type="writing" /></div></section>
+            <section className="py-4"><div className="container-page"><MembersOnlyGrid type="resource" /><MembersOnlyGrid type="writing" /></div></section>
           </Suspense>
         );
       case "featured":
@@ -72,13 +44,13 @@ export default async function TatwaPage() {
       case "share":
         return (
           <section key={s.key} className="container-page py-16">
-            <div className="rounded-[var(--radius-card)] bg-teal p-8 text-white sm:flex sm:items-center sm:justify-between">
+            <div className="rounded-[var(--radius-card)] bg-[#111] p-8 text-white sm:flex sm:items-center sm:justify-between">
               <div>
-                {s.eyebrow && <p className="text-xs font-bold uppercase tracking-[0.18em] text-cream">{s.eyebrow}</p>}
+                {s.eyebrow && <p className="text-xs font-bold uppercase tracking-[0.18em] text-white/60">{s.eyebrow}</p>}
                 <h2 className="mt-1 text-2xl font-medium">{s.title}</h2>
-                <p className="mt-2 text-white/85">Send PAHAD your article, poem, story or research. Community knowledge shapes what we publish.</p>
+                <p className="mt-2 text-white/75">Send PAHAD your article, poem, story or research. Community knowledge shapes what we publish.</p>
               </div>
-              <Link href="/contact" className="btn btn-accent mt-6 shrink-0 sm:mt-0">Send your work</Link>
+              <Link href="/contact" className="btn mt-6 shrink-0 bg-white text-[#111] hover:bg-white/90 sm:mt-0">Send your work</Link>
             </div>
           </section>
         );
@@ -88,10 +60,10 @@ export default async function TatwaPage() {
   };
 
   return (
-    <>
-      <PageHero page="tatwa" eyebrow="TATWA Library" title="The essence of what we write and learn."
-        intro="Tatwa means essence. Every article, poem, essay, study and resource PAHAD publishes is kept here, free to read and share." />
-      {visibleSections(config).map(render)}
-    </>
+    <div className={cormorant.variable}>
+      {!catalog.some((s) => s.key === "catalog") && <h1 className="sr-only">TATWA Library</h1>}
+      {catalog.length > 0 && <TatwaCatalog books={books} sections={catalog} />}
+      {sections.filter((s) => !CATALOG.has(s.key)).map(render)}
+    </div>
   );
 }

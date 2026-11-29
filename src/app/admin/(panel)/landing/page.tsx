@@ -8,8 +8,8 @@ import { SlideView } from "@/components/landing/HeroCarousel";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import {
-  ASSET_SETTING, MAX_ASSET_HTML, parseAsset, EXPLORE_SETTING, FOOTER_SETTING, HERO, MAX_SPACES, parseExplore, parseFooter, parseSlides, parseSpaces, SLIDE_LABELS, SLIDES_SETTING, slideState,
-  SPACE_KIND_LABEL, SPACE_KINDS, SPACES_SETTING, videoLink, type LandingSlide, type LandingSpace,
+  ASSET_SETTING, DIRECTORATES_SETTING, DIRECTORATE_STYLES, EXPLORE_SETTING, FOOTER_SETTING, HERO, MAX_ASSET_HTML, MAX_DIRECTORATES, parseAsset, parseDirectorates, parseExplore,
+  parseFooter, parseSlides, SLIDE_LABELS, SLIDES_SETTING, slideState, STYLE_COLORS, STYLE_LABEL, videoLink, type Directorate, type LandingSlide,
 } from "@/lib/landing";
 import { can, canView } from "@/lib/permissions";
 
@@ -102,22 +102,24 @@ function SlideFields({ s }: { s?: LandingSlide }) {
   );
 }
 
-function SpaceFields({ sp }: { sp?: LandingSpace }) {
+function DirectorateFields({ d }: { d?: Directorate }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      {sp && <input type="hidden" name="id" value={sp.id} />}
-      <Field label="Title *"><input name="title" required maxLength={60} defaultValue={sp?.title} className="field" /></Field>
-      <Field label="Content in its window" hint="Built-in spaces show their latest items.">
-        <select name="kind" defaultValue={sp?.kind ?? "link"} className="field">
-          {SPACE_KINDS.map((k) => <option key={k} value={k}>{SPACE_KIND_LABEL[k]}</option>)}
+      {d && <input type="hidden" name="id" value={d.id} />}
+      <Field label="Short name *" hint="Shown on the spine and cover, e.g. TATWA."><input name="name" required maxLength={24} defaultValue={d?.name} className="field" /></Field>
+      <Field label="Number" hint="e.g. 01"><input name="code" maxLength={4} defaultValue={d?.code} className="field" /></Field>
+      <Field label="What the letters stand for" className="sm:col-span-2"><input name="fullName" maxLength={120} defaultValue={d?.fullName} className="field" /></Field>
+      <Field label="Area" hint="e.g. Research & Knowledge"><input name="area" maxLength={60} defaultValue={d?.area} className="field" /></Field>
+      <Field label="Look (spine pattern and colours)">
+        <select name="style" defaultValue={d?.style ?? "tatwa"} className="field">
+          {DIRECTORATE_STYLES.map((k) => <option key={k} value={k}>{STYLE_LABEL[k]}</option>)}
         </select>
       </Field>
-      <Field label="Small tag"><input name="badge" maxLength={60} defaultValue={sp?.badge} className="field" placeholder="e.g. TATWA Library" /></Field>
-      <Field label="Button text"><input name="action" maxLength={30} defaultValue={sp?.action} className="field" placeholder="Visit space" /></Field>
-      <Field label="Short description" className="sm:col-span-2"><input name="summary" maxLength={200} defaultValue={sp?.summary} className="field" /></Field>
-      <Field label="Page it opens *" hint="A page on this site, e.g. /about, or an https address."><input name="href" required maxLength={300} defaultValue={sp?.href} className="field" /></Field>
-      <label className="flex items-center gap-2 self-end text-sm"><input type="checkbox" name="hidden" defaultChecked={sp?.hidden} /> Hidden</label>
-      <ImageFields name="image" label="Card photo (optional)" value={sp?.image} hint="Empty = the page's banner photo." />
+      <Field label="What it does, in plain words" className="sm:col-span-2"><textarea name="summary" rows={2} maxLength={300} defaultValue={d?.summary} className="field" /></Field>
+      <Field label="Focus areas" className="sm:col-span-2" hint="One per line, up to 4."><textarea name="focus" rows={3} defaultValue={d?.focus.join("\n")} className="field" /></Field>
+      <Field label="Page it opens *" hint="A page on this site, e.g. /tatwa, or an https address."><input name="href" required maxLength={300} defaultValue={d?.href} className="field" /></Field>
+      <Field label="Button text"><input name="action" maxLength={30} defaultValue={d?.action} className="field" placeholder="Open" /></Field>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="hidden" defaultChecked={d?.hidden} /> Hidden</label>
     </div>
   );
 }
@@ -126,10 +128,10 @@ export default async function LandingAdmin() {
   const user = await requireUser();
   if (!canView(user.role, "landing.manage")) redirect("/admin");
   const manage = can(user.role, "landing.manage");
-  const [slidesRow, spacesRow, exploreRow, footerRow, assetRow] = await Promise.all([SLIDES_SETTING, SPACES_SETTING, EXPLORE_SETTING, FOOTER_SETTING, ASSET_SETTING].map((id) => db.get("settings", id)));
+  const [slidesRow, spacesRow, exploreRow, footerRow, assetRow] = await Promise.all([SLIDES_SETTING, DIRECTORATES_SETTING, EXPLORE_SETTING, FOOTER_SETTING, ASSET_SETTING].map((id) => db.get("settings", id)));
   const asset = parseAsset(assetRow?.value);
   const slides = parseSlides(slidesRow?.value);
-  const spaces = parseSpaces(spacesRow?.value);
+  const spaces = parseDirectorates(spacesRow?.value);
   const explore = parseExplore(exploreRow?.value);
   const footer = parseFooter(footerRow?.value);
   const list = slides ?? [];
@@ -137,7 +139,7 @@ export default async function LandingAdmin() {
 
   return (
     <>
-      <PageHeader title="Home Page" description="The Hero slides, the spaces to explore and the footer links on the home page. Only the President (Super Admin) can change them." />
+      <PageHeader title="Home Page" description="The Hero slides, the directorates, the header asset and the footer links on the home page. Only the President (Super Admin) can change them." />
       <datalist id="slide-labels">{SLIDE_LABELS.map((l) => <option key={l} value={l} />)}</datalist>
 
       <section className="mb-10">
@@ -225,34 +227,35 @@ export default async function LandingAdmin() {
       </Card>
 
       <section className="mb-10">
-        <h2 className="mb-1 font-display text-2xl text-teal">Spaces to explore</h2>
-        <p className="mb-4 text-sm text-muted">The cards under the Hero, in this order. Add, edit, remove, hide or move them. (Up to {MAX_SPACES}.)</p>
+        <h2 className="mb-1 font-display text-2xl text-teal">Directorates</h2>
+        <p className="mb-4 text-sm text-muted">The showcase under the Hero: the selected directorate as a book cover, the others as woven spines, then a grid of all of them. Add, edit, remove, hide or move them (up to {MAX_DIRECTORATES}).</p>
         {manage && (
           <div className="mb-6 flex flex-wrap items-start gap-3">
             <div className="min-w-0 flex-1">
-              <Disclosure summary="Add a space"><AdminForm action={saveSpace} submitLabel="Add space" resetOnSuccess><SpaceFields /></AdminForm></Disclosure>
+              <Disclosure summary="Add a directorate"><AdminForm action={saveSpace} submitLabel="Add directorate" resetOnSuccess><DirectorateFields /></AdminForm></Disclosure>
             </div>
-            <ActionButton confirm="Replace your spaces with the built-in list?" action={resetSpaces}>Reset to built-in spaces</ActionButton>
+            <ActionButton confirm="Replace your directorates with the built-in six?" action={resetSpaces}>Reset to built-in six</ActionButton>
           </div>
         )}
         <ol className="space-y-3">
-          {spaces.map((sp, i) => (
-            <li key={sp.id} className="rounded-2xl border border-line bg-white p-4">
+          {spaces.map((d, i) => (
+            <li key={d.id} className="rounded-2xl border border-line bg-white p-4">
               <div className="flex flex-wrap items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-xs font-bold" style={{ background: STYLE_COLORS[d.style].spine, color: STYLE_COLORS[d.style].spineText }}>{d.code || i + 1}</span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-semibold text-ink">{i + 1}. {sp.title} {sp.hidden && <Badge>Hidden</Badge>}</p>
-                  <p className="text-sm text-muted">{sp.badge ? `${sp.badge} · ` : ""}{SPACE_KIND_LABEL[sp.kind]} · opens {sp.href}</p>
+                  <p className="font-semibold text-ink">{d.name} {d.hidden && <Badge>Hidden</Badge>}</p>
+                  <p className="text-sm text-muted">{d.area ? `${d.area} · ` : ""}opens {d.href}</p>
                 </div>
                 {manage && (
                   <div className="flex flex-wrap gap-1">
-                    <ActionButton action={toggleSpace.bind(null, sp.id)}>{sp.hidden ? "Unhide" : "Hide"}</ActionButton>
-                    {i > 0 && <ActionButton action={moveSpace.bind(null, sp.id, -1)}>↑</ActionButton>}
-                    {i < spaces.length - 1 && <ActionButton action={moveSpace.bind(null, sp.id, 1)}>↓</ActionButton>}
-                    <ActionButton variant="danger" confirm={`Remove the space “${sp.title}”?`} action={deleteSpace.bind(null, sp.id)}>Remove</ActionButton>
+                    <ActionButton action={toggleSpace.bind(null, d.id)}>{d.hidden ? "Unhide" : "Hide"}</ActionButton>
+                    {i > 0 && <ActionButton action={moveSpace.bind(null, d.id, -1)}>↑</ActionButton>}
+                    {i < spaces.length - 1 && <ActionButton action={moveSpace.bind(null, d.id, 1)}>↓</ActionButton>}
+                    <ActionButton variant="danger" confirm={`Remove ${d.name}?`} action={deleteSpace.bind(null, d.id)}>Remove</ActionButton>
                   </div>
                 )}
               </div>
-              {manage && <div className="mt-3"><Disclosure summary="Edit"><AdminForm action={saveSpace}><SpaceFields sp={sp} /></AdminForm></Disclosure></div>}
+              {manage && <div className="mt-3"><Disclosure summary="Edit"><AdminForm action={saveSpace}><DirectorateFields d={d} /></AdminForm></Disclosure></div>}
             </li>
           ))}
         </ol>
@@ -262,7 +265,7 @@ export default async function LandingAdmin() {
         <AdminForm action={saveExploreAndFooter}>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Small line above the heading"><input name="kicker" maxLength={80} defaultValue={explore.kicker} className="field" disabled={!manage} /></Field>
-            <Field label="Spaces heading"><input name="title" maxLength={100} defaultValue={explore.title} className="field" disabled={!manage} /></Field>
+            <Field label="Directorates heading"><input name="title" maxLength={100} defaultValue={explore.title} className="field" disabled={!manage} /></Field>
             <Field label="Footer links" className="sm:col-span-2" hint='One per line: "Label | /page". Terms and conditions, Privacy policy, Admin login and "All rights reserved © PAHAD" are always shown.'>
               <textarea name="footer" rows={6} defaultValue={footer.map((l) => `${l.label} | ${l.href}`).join("\n")} className="field font-mono text-sm" disabled={!manage} />
             </Field>

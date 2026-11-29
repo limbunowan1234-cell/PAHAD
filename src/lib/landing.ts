@@ -7,15 +7,15 @@ import { cleanHref } from "./menu";
 import { parseYouTubeId } from "./youtube";
 
 export const SLIDES_SETTING = "landing:slides";
-export const SPACES_SETTING = "landing:spaces";
+export const DIRECTORATES_SETTING = "landing:directorates";
 export const EXPLORE_SETTING = "landing:explore";
 export const FOOTER_SETTING = "landing:footer";
 
 /** The Hero carousel: horizontal, a new slide every 4 seconds, no arrows or dots, at most 5 slides (drafts and scheduled ones count). */
 export const HERO = { maxSlides: 5, intervalMs: 4000 } as const;
 
-/** Hero labels follow the website's categories (the Explore spaces). */
-export const SLIDE_LABELS = ["About the Organisation", "Media", "Events", "Articles & Poetry", "Research & Knowledge", "PAHAD+", "News", "Announcement"] as const;
+/** Hero labels follow the website's categories and directorates. */
+export const SLIDE_LABELS = ["About the Organisation", "TATWA", "NEEV", "RISE", "FRAME", "CIVIC", "ARTHA", "Events", "Articles & Poetry", "PAHAD+", "News", "Announcement"] as const;
 
 export type SlideMedia = "image" | "video";
 export type VideoSource = "youtube" | "drive" | "file";
@@ -144,70 +144,92 @@ export const isLive = (s: LandingSlide, at = Date.now()) => slideState(s, at) ==
 /** Slides that could be live at some point (published, shown, not yet expired). The browser re-checks the schedule. */
 export const isCandidate = (s: LandingSlide, at = Date.now()) => s.status === "published" && s.enabled && !(s.expire_at && Date.parse(s.expire_at) <= at);
 
-// ------------------------------------------------------------------ Explore spaces
-/** Built-in spaces get live content (news, events, writings…) in their window; "link" spaces just open their page. */
-export const SPACE_KINDS = ["about", "media", "events", "writings", "knowledge", "pahadplus", "birthdays", "link"] as const;
-export type SpaceKind = (typeof SPACE_KINDS)[number];
-export const SPACE_KIND_LABEL: Record<SpaceKind, string> = {
-  about: "About the Organisation", media: "Media (news, films, photos)", events: "Events", writings: "Articles & Poetry",
-  knowledge: "Research & Knowledge", pahadplus: "PAHAD+ app", birthdays: "Birthdays", link: "Any page (just a link)",
+// ------------------------------------------------------------------ the six directorates (home page showcase)
+/** Each directorate has its own woven spine pattern, colours and cover artwork. */
+export const DIRECTORATE_STYLES = ["tatwa", "neev", "rise", "frame", "civic", "artha"] as const;
+export type DirectorateStyle = (typeof DIRECTORATE_STYLES)[number];
+export const STYLE_LABEL: Record<DirectorateStyle, string> = {
+  tatwa: "Indigo & gold (TATWA)", neev: "Forest green (NEEV)", rise: "Saffron kilim (RISE)", frame: "Crimson lattice (FRAME)", civic: "Black & cream (CIVIC)", artha: "Linen hexagon (ARTHA)",
+};
+export const STYLE_COLORS: Record<DirectorateStyle, { spine: string; spineText: string; paper: string; ink: string; accent: string }> = {
+  tatwa: { spine: "#1b3d6d", spineText: "#f4efe4", paper: "#f3ede0", ink: "#1b3d6d", accent: "#e09f24" },
+  neev: { spine: "#1f5c43", spineText: "#f4efe4", paper: "#edf0e6", ink: "#1f5c43", accent: "#b92b27" },
+  rise: { spine: "#c98816", spineText: "#1c1917", paper: "#f5efe0", ink: "#8a5808", accent: "#1b3d6d" },
+  frame: { spine: "#b92b27", spineText: "#f4efe4", paper: "#f5eae6", ink: "#b92b27", accent: "#e09f24" },
+  civic: { spine: "#23201e", spineText: "#f4efe4", paper: "#efe9dc", ink: "#1c1917", accent: "#b92b27" },
+  artha: { spine: "#e8e0cf", spineText: "#1c1917", paper: "#e8efe9", ink: "#1f5c43", accent: "#e09f24" },
 };
 
-export type LandingSpace = {
+export type Directorate = {
   id: string;
-  kind: SpaceKind;
-  title: string;
-  badge: string;
-  summary: string;
-  image: string; // "" = the page's banner photo
-  action: string;
+  code: string; // "01"
+  name: string; // "TATWA"
+  fullName: string; // what the letters stand for
+  area: string; // "Research & Knowledge"
+  summary: string; // what it does, in plain words
+  focus: string[]; // up to 4 short lines
+  style: DirectorateStyle;
   href: string;
+  action: string; // button text
   hidden: boolean;
 };
 
-export const MAX_SPACES = 12;
+export const MAX_DIRECTORATES = 8;
 
-export const DEFAULT_SPACES: LandingSpace[] = [
-  { id: "about", kind: "about", title: "About the Organisation", badge: "Our story & mission", image: "", summary: "Who we are, how we work with communities across the hills, and what guides us.", action: "Visit space", href: "/about", hidden: false },
-  { id: "media", kind: "media", title: "Media", badge: "FRAME · News, films & photos", image: "", summary: "News and stories, films and documentaries, and moments from our journey.", action: "Explore media", href: "/frame", hidden: false },
-  { id: "events", kind: "events", title: "Events", badge: "Gatherings & workshops", image: "", summary: "Meetings, workshops, cultural programmes and volunteer days.", action: "See events", href: "/events", hidden: false },
-  { id: "writings", kind: "writings", title: "Articles & Poetry", badge: "Articles, essays & verse", image: "/images/heritage-statue.png", summary: "Articles, essays, stories and poems from the hills.", action: "Read in TATWA", href: "/tatwa", hidden: false },
-  { id: "knowledge", kind: "knowledge", title: "Research & Knowledge", badge: "TATWA Library", image: "", summary: "Research, reports and knowledge resources from PAHAD.", action: "Open the library", href: "/tatwa", hidden: false },
-  { id: "pahadplus", kind: "pahadplus", title: "PAHAD+ App", badge: "Community app", image: "/images/kanchenjunga-gaurav.jpg", summary: "Events, places to roam, local businesses, alerts and jobs from the hills, on your phone.", action: "Open the app", href: "/plus", hidden: false },
-  { id: "birthdays", kind: "birthdays", title: "Birthdays", badge: "Milestones & wishes", image: "", summary: "Celebrate the birthdays of PAHAD members with warm wishes.", action: "Send wishes", href: "/birthdays", hidden: true },
+export const DEFAULT_DIRECTORATES: Directorate[] = [
+  { id: "tatwa", code: "01", name: "TATWA", fullName: "Transformative Advancement through Thought, Vision & Analysis", area: "Research & Knowledge", style: "tatwa", href: "/tatwa", action: "Open library", hidden: false,
+    summary: "Studying issues, gathering facts, and sharing smart ideas to help everyone learn and grow.",
+    focus: ["Doing careful research and finding clear facts", "Turning complex topics into easy-to-read guides", "Sharing fresh ideas to solve future problems"] },
+  { id: "neev", code: "02", name: "NEEV", fullName: "Nurturing Engagement, Empowerment & Vision", area: "Community & Grassroots", style: "neev", href: "/get-involved", action: "Open", hidden: false,
+    summary: "Working directly with local neighbourhoods to help everyday people connect, speak up, and thrive.",
+    focus: ["Supporting local community groups and neighbours", "Giving everyday people tools and confidence to lead", "Building strong local teamwork from the ground up"] },
+  { id: "rise", code: "03", name: "RISE", fullName: "Regional Investment, Sustainability & Enterprise", area: "Enterprise & Growth", style: "rise", href: "/programmes", action: "Open", hidden: false,
+    summary: "Helping local businesses grow, creating jobs, and protecting nature for a healthy future.",
+    focus: ["Helping local shops and small businesses succeed", "Bringing smart investments into the region", "Making sure growth stays clean, green, and eco-friendly"] },
+  { id: "frame", code: "04", name: "FRAME", fullName: "Featuring Regional Art, Media & Expressions", area: "Art & Culture", style: "frame", href: "/frame", action: "Open FRAME", hidden: false,
+    summary: "Capturing, celebrating, and sharing local art, videos, stories, and cultural traditions.",
+    focus: ["Films, music and stories from the hills", "Documenting culture and heritage", "Giving local artists a stage"] },
+  { id: "civic", code: "05", name: "CIVIC", fullName: "Centre for Institutional Vision, Integrity & Governance", area: "Policy & Governance", style: "civic", href: "/governance", action: "Open", hidden: false,
+    summary: "Setting clear rules, keeping leadership honest and fair, and managing public affairs.",
+    focus: ["Clear rules and fair decisions", "Honest, accountable leadership", "Working with public bodies"] },
+  { id: "artha", code: "06", name: "ARTHA", fullName: "Administration, Resources, Treasury, Human Capital & Advancement", area: "Operations & Resources", style: "artha", href: "/transparency", action: "Open", hidden: false,
+    summary: "Managing budgets, supplies, staff support, and smooth day-to-day operations.",
+    focus: ["Careful, transparent budgets", "Supporting the people who do the work", "Smooth day-to-day running"] },
 ];
 
-export function sanitizeSpace(input: unknown): LandingSpace | null {
+export function sanitizeDirectorate(input: unknown): Directorate | null {
   if (!input || typeof input !== "object") return null;
   const r = input as Record<string, unknown>;
   const id = text(r.id, 60);
-  const title = text(r.title, 60);
+  const name = text(r.name, 24);
   const href = cleanHref(r.href);
-  if (!id || !title || !href) return null;
+  if (!id || !name || !href) return null;
   return {
-    id, title, href,
-    kind: oneOf(r.kind, SPACE_KINDS, "link"),
-    badge: text(r.badge, 60),
-    summary: text(r.summary, 200),
-    image: cleanImage(r.image),
-    action: text(r.action, 30) || "Visit space",
+    id, name, href,
+    code: text(r.code, 4),
+    fullName: text(r.fullName, 120),
+    area: text(r.area, 60),
+    summary: text(r.summary, 300),
+    focus: (Array.isArray(r.focus) ? r.focus : []).map((f) => text(f, 120)).filter(Boolean).slice(0, 4),
+    style: oneOf(r.style, DIRECTORATE_STYLES, "tatwa"),
+    action: text(r.action, 30) || "Open",
     hidden: r.hidden === true,
   };
 }
 
-export function parseSpaces(value: string | undefined | null): LandingSpace[] {
-  if (!value) return DEFAULT_SPACES;
+export function parseDirectorates(value: string | undefined | null): Directorate[] {
+  if (!value) return DEFAULT_DIRECTORATES;
   try {
     const list = JSON.parse(value);
-    if (!Array.isArray(list)) return DEFAULT_SPACES;
-    return list.map(sanitizeSpace).filter((s): s is LandingSpace => Boolean(s)).slice(0, MAX_SPACES);
+    if (!Array.isArray(list)) return DEFAULT_DIRECTORATES;
+    return list.map(sanitizeDirectorate).filter((s): s is Directorate => Boolean(s)).slice(0, MAX_DIRECTORATES);
   } catch {
-    return DEFAULT_SPACES;
+    return DEFAULT_DIRECTORATES;
   }
 }
 
 export type ExploreText = { kicker: string; title: string };
-export const DEFAULT_EXPLORE: ExploreText = { kicker: "Where would you like to go?", title: "Choose a space to explore" };
+export const DEFAULT_EXPLORE: ExploreText = { kicker: "Six directorates · One Himalayan framework", title: "Choose a directorate to explore" };
 export function parseExplore(value: string | undefined | null): ExploreText {
   try {
     const v = JSON.parse(value || "{}") as Record<string, unknown>;

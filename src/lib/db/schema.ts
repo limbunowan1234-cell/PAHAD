@@ -71,6 +71,7 @@ export const SCHEMA: Record<TableName, Record<string, ColType>> = {
   outbox: { id: "text", action: "text", payload: "text", attempts: "int", last_error: "text", created_at: "text" },
   videos: {
     id: "text", youtube_id: "text", title: "text", description: "text", pages: "text", status: "text", visible: "bool", sort: "int",
+    category: "text", contributor: "text", credit: "text", duration: "text", year: "text", poster: "text", featured: "bool",
     submitted_by: "text", submitted_by_name: "text", reviewed_by_name: "text", review_note: "text", created_at: "text", updated_at: "text",
   },
   polls: {
