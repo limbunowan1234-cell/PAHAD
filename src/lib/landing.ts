@@ -169,10 +169,10 @@ export const MAX_SPACES = 12;
 
 export const DEFAULT_SPACES: LandingSpace[] = [
   { id: "about", kind: "about", title: "About the Organisation", badge: "Our story & mission", image: "", summary: "Who we are, how we work with communities across the hills, and what guides us.", action: "Visit space", href: "/about", hidden: false },
-  { id: "media", kind: "media", title: "Media", badge: "FRAME · News, films & photos", image: "", summary: "News and stories, films and documentaries, and moments from our journey.", action: "Explore media", href: "/news", hidden: false },
+  { id: "media", kind: "media", title: "Media", badge: "FRAME · News, films & photos", image: "", summary: "News and stories, films and documentaries, and moments from our journey.", action: "Explore media", href: "/frame", hidden: false },
   { id: "events", kind: "events", title: "Events", badge: "Gatherings & workshops", image: "", summary: "Meetings, workshops, cultural programmes and volunteer days.", action: "See events", href: "/events", hidden: false },
   { id: "writings", kind: "writings", title: "Articles & Poetry", badge: "Articles, essays & verse", image: "/images/heritage-statue.png", summary: "Articles, essays, stories and poems from the hills.", action: "Read writings", href: "/writings", hidden: false },
-  { id: "knowledge", kind: "knowledge", title: "Research & Knowledge", badge: "TATWA Library", image: "", summary: "Research, reports and knowledge resources from PAHAD.", action: "Open the library", href: "/knowledge", hidden: false },
+  { id: "knowledge", kind: "knowledge", title: "Research & Knowledge", badge: "TATWA Library", image: "", summary: "Research, reports and knowledge resources from PAHAD.", action: "Open the library", href: "/tatwa", hidden: false },
   { id: "pahadplus", kind: "pahadplus", title: "PAHAD+ App", badge: "Community app", image: "/images/kanchenjunga-gaurav.jpg", summary: "Events, places to roam, local businesses, alerts and jobs from the hills, on your phone.", action: "Open the app", href: "/plus", hidden: false },
   { id: "birthdays", kind: "birthdays", title: "Birthdays", badge: "Milestones & wishes", image: "", summary: "Celebrate the birthdays of PAHAD members with warm wishes.", action: "Send wishes", href: "/birthdays", hidden: true },
 ];

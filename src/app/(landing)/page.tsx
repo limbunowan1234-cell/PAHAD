@@ -50,10 +50,10 @@ export default async function HomePage() {
   const latestFilm = films[0];
   const KIND_IMAGE: Partial<Record<SpaceKind, string>> = {
     about: images[heroSettingId("about")] || "/images/hills-mural.jpg",
-    media: images[heroSettingId("gallery")] || "/images/naksha-3.jpg",
+    media: images[heroSettingId("frame")] || images[heroSettingId("gallery")] || "/images/naksha-3.jpg",
     events: images[heroSettingId("events")] || "/images/naksha-2.jpg",
     writings: images[heroSettingId("writings")] || "/images/heritage-statue.png",
-    knowledge: images[heroSettingId("knowledge")] || "/images/general-meeting.jpg",
+    knowledge: images[heroSettingId("tatwa")] || images[heroSettingId("knowledge")] || "/images/general-meeting.jpg",
     pahadplus: "/images/kanchenjunga-gaurav.jpg",
     birthdays: images[heroSettingId("birthdays")] || "/images/general-meeting.jpg",
     link: "/images/hero.jpg",
@@ -94,7 +94,7 @@ export default async function HomePage() {
       lead: research.length ? "The latest research and resources from PAHAD." : "Research, reports and resources will appear here as PAHAD publishes them.",
       items: research.length
         ? research.map((p) => ({ heading: p.title, text: clip(p.excerpt || p.category || ""), action: "Read", href: `${POST_TYPE_PATH.resource}/${p.slug}` }))
-        : [{ heading: "Knowledge & Research", text: "Studies, reports and learning materials.", action: "Open the library", href: "/knowledge" }],
+        : [{ heading: "Knowledge & Research", text: "Studies, reports and learning materials.", action: "Open the library", href: "/tatwa" }],
     },
     pahadplus: {
       lead: "PAHAD+ is the community app for Darjeeling, Kalimpong, Siliguri and Sikkim. Anyone can post; PAHAD's verifiers check posts, so contact and booking details show only for genuine listings.",
