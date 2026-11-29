@@ -18,6 +18,7 @@ const NAV: { key: NavKey; label: string; href: string; perm: Permission }[] = [
   { key: "gallery", label: "Gallery", href: "/admin/gallery", perm: "media.upload" },
   { key: "people", label: "Our Team", href: "/admin/people", perm: "people.manage" },
   { key: "birthdays", label: "Birthdays", href: "/admin/birthdays", perm: "people.manage" },
+  { key: "landing", label: "Home Page", href: "/admin/landing", perm: "landing.manage" },
   { key: "heroes", label: "Page Banners", href: "/admin/page-images", perm: "dashboard.view" }, // President, L1, or people allowed
   { key: "partners", label: "Partners", href: "/admin/partners", perm: "partners.manage" },
   { key: "videos", label: "Videos", href: "/admin/videos", perm: "dashboard.view" }, // President, or members the President allowed

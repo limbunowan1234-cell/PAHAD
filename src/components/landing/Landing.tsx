@@ -6,23 +6,13 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { birthdayGroups, birthdayLabel } from "@/lib/birthdays";
 import type { Birthday } from "@/lib/types";
+import { HeroCarousel } from "./HeroCarousel";
+import type { ExploreText, FooterLink, LandingSlide, SpaceKind } from "@/lib/landing";
 import s from "./landing.module.css";
 
-export type HeroSlide = {
-  type: "image" | "youtube";
-  src?: string;
-  videoId?: string;
-  poster?: string;
-  eyebrow: string;
-  title: string;
-  desc: string;
-  primary: { text: string; href: string };
-  secondary: { text: string; href: string };
-};
-
-export type DestKey = "about" | "media" | "events" | "birthdays" | "pahadplus" | "writings";
 export type Destination = {
-  key: DestKey;
+  key: string;
+  kind: SpaceKind;
   title: string;
   badge: string;
   image: string;
@@ -47,20 +37,16 @@ const FLAGS = [
 /** Today in India (YYYY-MM-DD), read in the visitor's browser so the page itself can stay cached. */
 const todayIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
-export function Landing({ slides, destinations, birthdays, fullName }: { slides: HeroSlide[]; destinations: Destination[]; birthdays: BirthdayLite[]; fullName: string }) {
+export function Landing({ slides, renderedAt, destinations, explore, footerLinks, birthdays, fullName }: { slides: LandingSlide[]; renderedAt: number; destinations: Destination[]; explore: ExploreText; footerLinks: FooterLink[]; birthdays: BirthdayLite[]; fullName: string }) {
   const router = useRouter();
-  const [slide, setSlide] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [caption, setCaption] = useState("Tap any prayer flag for a Himalayan blessing");
   const [gust, setGust] = useState(-1);
   const [toast, setToast] = useState("");
-  const [modal, setModal] = useState<DestKey | null>(null);
-  const [order, setOrder] = useState(destinations.map((d) => d.key));
-  const [spinning, setSpinning] = useState(false);
+  const [modal, setModal] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const autoTimer = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const searchRef = useRef<HTMLInputElement>(null);
   const rowRef = useRef<HTMLDivElement>(null);
   const drag = useRef({ on: false, moved: false, x: 0, left: 0 });
@@ -70,28 +56,6 @@ export function Landing({ slides, destinations, birthdays, fullName }: { slides:
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(""), 3200);
   }, []);
-
-  // Hero carousel: a new slide every 7.5 seconds; the arrows restart the timer.
-  const restart = useCallback(() => {
-    clearInterval(autoTimer.current);
-    if (slides.length > 1) autoTimer.current = setInterval(() => setSlide((i) => (i + 1) % slides.length), 7500);
-  }, [slides.length]);
-  useEffect(() => { restart(); return () => clearInterval(autoTimer.current); }, [restart]);
-  const go = (i: number) => { setSlide((i + slides.length) % slides.length); restart(); };
-
-  const shuffle = useCallback((notify: boolean) => {
-    setOrder((o) => {
-      const next = [...o];
-      for (let i = next.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [next[i], next[j]] = [next[j], next[i]]; }
-      return next;
-    });
-    rowRef.current?.scrollTo({ left: 0, behavior: "smooth" });
-    setSpinning(false);
-    requestAnimationFrame(() => setSpinning(true));
-    if (notify) showToast("Shuffled the spaces to explore!");
-  }, [showToast]);
-  // The design shuffles the cards on each visit (after the first render, so server and browser HTML match).
-  useEffect(() => { const t = setTimeout(() => shuffle(false), 0); return () => clearTimeout(t); }, [shuffle]);
 
   // Close the window with Escape; lock page scroll while it's open.
   useEffect(() => {
@@ -103,7 +67,7 @@ export function Landing({ slides, destinations, birthdays, fullName }: { slides:
     return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
   }, [modal]);
 
-  const open = (key: DestKey) => { setMenuOpen(false); setModal(key); };
+  const open = (key: string) => { setMenuOpen(false); setModal(key); };
   const flag = (i: number) => { setGust(i); setTimeout(() => setGust(-1), 700); setCaption(FLAGS[i].blessing); showToast(FLAGS[i].blessing); };
   const search = () => {
     if (!searchOpen) { setSearchOpen(true); setTimeout(() => searchRef.current?.focus(), 50); return; }
@@ -112,10 +76,9 @@ export function Landing({ slides, destinations, birthdays, fullName }: { slides:
     else setSearchOpen(false);
   };
 
-  const current = slides[slide] ?? slides[0];
   const byKey = new Map(destinations.map((d) => [d.key, d]));
   const active = modal ? byKey.get(modal) : undefined;
-  const bdays = modal === "birthdays" ? birthdayGroups(birthdays.map((b) => ({ ...b, photo: "", note: "", active: true, created_at: "" })), todayIst()) : null;
+  const bdays = active?.kind === "birthdays" ? birthdayGroups(birthdays.map((b) => ({ ...b, photo: "", note: "", active: true, created_at: "" })), todayIst()) : null;
 
   return (
     <div className={s.landing}>
@@ -170,45 +133,9 @@ export function Landing({ slides, destinations, birthdays, fullName }: { slides:
       </nav>
 
       <main id="main">
-        {/* Full-bleed hero: PAHAD photos and silent, looping videos */}
-        <section className={s["hero-section"]} aria-label="Featured stories from PAHAD">
-          <div className={s["hero-slides-stage"]}>
-            {slides.map((sl, i) => (
-              <div key={i} className={cx(s["hero-slide"], i === slide && s.active)} aria-hidden={i !== slide}>
-                <Image src={(sl.type === "youtube" ? sl.poster : sl.src) || "/images/hero.jpg"} alt="" fill sizes="100vw" priority={i === 0} className={s["hero-slide-img"]} />
-                {sl.type === "youtube" && sl.videoId && Math.abs(i - slide) <= 1 && (
-                  <iframe
-                    className={s["hero-video-frame"]}
-                    title={sl.title}
-                    tabIndex={-1}
-                    src={`https://www.youtube-nocookie.com/embed/${sl.videoId}?autoplay=1&mute=1&loop=1&playlist=${sl.videoId}&controls=0&rel=0&modestbranding=1&playsinline=1`}
-                    allow="autoplay; encrypted-media"
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-          <div className={s["hero-vignette"]} aria-hidden />
-          <div className={s["hero-content-wrap"]}>
-            <div className={s["hero-copy-box"]}>
-              <div className={s["hero-eyebrow"]}>{current.eyebrow}</div>
-              <h1 className={s["hero-title"]}>{current.title}</h1>
-              <p className={s["hero-desc"]}>{current.desc}</p>
-              <div className={s["hero-cta-row"]}>
-                <Link href={current.primary.href} className={cx(s.btn, s["btn-gold"])}>{current.primary.text}</Link>
-                <Link href={current.secondary.href} className={cx(s.btn, s["btn-outline"])}>{current.secondary.text}</Link>
-              </div>
-            </div>
-          </div>
-          {slides.length > 1 && (
-            <div className={s["hero-bottom"]}>
-              <div className={s["hero-arrows"]}>
-                <button type="button" className={s["arrow-btn"]} onClick={() => go(slide - 1)} aria-label="Previous slide">←</button>
-                <button type="button" className={s["arrow-btn"]} onClick={() => go(slide + 1)} aria-label="Next slide">→</button>
-              </div>
-            </div>
-          )}
-        </section>
+        <h1 className={s["sr-only"]}>PAHAD: {fullName}</h1>
+        {/* Hero: Super Admin slides (Admin → Home Page), a new one every 4 seconds */}
+        <HeroCarousel slides={slides} renderedAt={renderedAt} />
 
         <div className={s["ridge-divider"]} aria-hidden>
           <svg viewBox="0 0 1440 42" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
@@ -220,11 +147,8 @@ export function Landing({ slides, destinations, birthdays, fullName }: { slides:
         <section className={s["destinations-section"]} aria-labelledby="spaces-heading">
           <div className={s["destinations-inner"]}>
             <div className={s["section-heading-row"]}>
-              <div className={s["section-kicker"]}>Where would you like to go?</div>
-              <h2 id="spaces-heading" className={s["section-heading"]}>Choose a space to explore</h2>
-              <button type="button" className={cx(s["shuffle-spaces-btn"], spinning && s.spinning)} onClick={() => shuffle(true)}>
-                <span className={s["shuffle-icon"]} aria-hidden>↻</span><span>Shuffle categories</span>
-              </button>
+              <div className={s["section-kicker"]}>{explore.kicker}</div>
+              <h2 id="spaces-heading" className={s["section-heading"]}>{explore.title}</h2>
             </div>
             <div
               ref={rowRef}
@@ -234,11 +158,10 @@ export function Landing({ slides, destinations, birthdays, fullName }: { slides:
               onPointerUp={() => { drag.current.on = false; rowRef.current?.classList.remove(s.dragging); setTimeout(() => { drag.current.moved = false; }, 50); }}
               onPointerLeave={() => { drag.current.on = false; rowRef.current?.classList.remove(s.dragging); }}
             >
-              {order.map((key) => {
-                const d = byKey.get(key)!;
+              {destinations.map((d) => {
                 return (
                   <button key={d.key} type="button" className={s["dest-card"]} onClick={(e) => { if (drag.current.moved) { e.preventDefault(); return; } open(d.key); }}>
-                    <Image src={d.image} alt="" fill sizes="(max-width:640px) 76vw, 310px" className={s["dest-card-bg"]} draggable={false} />
+                    <Image src={d.image} alt="" fill sizes="(max-width:640px) 76vw, 310px" className={s["dest-card-bg"]} draggable={false} unoptimized={/^https?:/.test(d.image)} />
                     <span className={s["dest-card-shade"]} />
                     <span className={s["dest-card-body"]}>
                       <span className={s["dest-badge"]}>{d.badge}</span>
@@ -256,12 +179,14 @@ export function Landing({ slides, destinations, birthdays, fullName }: { slides:
 
       <div className={s["dhaka-ribbon"]} aria-hidden />
       <footer className={s["site-footer"]}>
-        <p style={{ margin: 0 }}>PAHAD — {fullName} · Rooted in the Himalayas</p>
-        <p style={{ margin: "8px 0 0", display: "flex", flexWrap: "wrap", justifyContent: "center", gap: "6px 16px" }}>
-          <Link href="/about">About</Link><Link href="/contact">Contact</Link><Link href="/membership">Membership</Link>
-          <Link href="/privacy">Privacy</Link><Link href="/terms">Terms</Link>
-          <a href="https://adharlimbu.online" target="_blank" rel="noopener">Website by Darjeeling Web Studio</a>
+        <p className={s["footer-links"]}>
+          {footerLinks.map((l) => <Link key={l.href + l.label} href={l.href}>{l.label}</Link>)}
+          <Link href="/terms">Terms and conditions</Link>
+          <Link href="/privacy">Privacy policy</Link>
+          <Link href="/admin/login">Admin login</Link>
         </p>
+        <p style={{ margin: "10px 0 0" }}>All rights reserved © PAHAD {new Date(renderedAt).getFullYear()}</p>
+        <p style={{ margin: "4px 0 0", opacity: 0.7 }}><a href="https://adharlimbu.online" target="_blank" rel="noopener">Website by Darjeeling Web Studio</a></p>
       </footer>
 
       {/* Explore window: real content from each space, with links to the full pages */}

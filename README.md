@@ -34,6 +34,8 @@ The full permission matrix is on **Admin → Admin Team**, generated from [`src/
 
 **Finance** (Admin → Finance): the Treasurer records income, expenses, donations and dues, each with a required receipt. The Governing Body approves or rejects; approved entries are locked, and changes, deletions and Treasurer exports go through Governing Body approval. Amounts at or above a threshold set by the President need both the President and the General Secretary. Every step is appended to a Google Sheet and receipts are filed in Google Drive owned by `pahad.org@gmail.com`; see [`google-apps-script/README.md`](google-apps-script/README.md).
 
+**Home page** (Admin → Home Page, President only): up to 5 Hero slides (image or silent YouTube / Google Drive video, label, title, description, button, overlay, text position, desktop and phone images, draft / publish, hide, reorder, scheduled publish and expiry, preview). The Hero slides sideways every 4 seconds with no arrows or dots. The same screen manages the "Choose a space to explore" cards (add, edit, remove, hide, reorder) and the footer links.
+
 Website forms (membership, contact, ideas and volunteering) save straight into the admin panel: applicants appear under **Members → Applicants**, and messages appear under **Messages**.
 
 Admins with Pages permission can create standard website pages at `/<slug>` or independent full-document HTML pages at `/pages/<slug>` (up to 250,000 characters, rendered in a sandbox without the PAHAD header or footer). Standard pages can collect published posts by category/label and accept YouTube and Featured placements from their respective admin modules.

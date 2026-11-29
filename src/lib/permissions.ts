@@ -130,6 +130,8 @@ export const PERMISSIONS = {
   "videos.manage": [P], // add, approve, reject, edit, delete, publish, pages and ON/OFF
   "videos.permission": [P], // grant or revoke YouTube Embed Submission Permission
   "featured.manage": [P],
+  // Home page (Hero slides, Explore spaces, footer links): the President (Super Admin) only.
+  "landing.manage": [P],
 
   // Website menu (top navigation, dropdowns, footer) and dashboard-made pages. The Governing Body (L1)
   // always can; the President can switch it on for anyone else (users.can_manage_menu).
