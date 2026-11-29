@@ -226,6 +226,8 @@ export type NewsTip = {
   reviewed_by: string;
   reviewed_at: string;
   sent_at: string;
+  /** The published article on khabardarjeeling.in, once posted automatically. */
+  khabar_url: string;
   created_at: string;
   updated_at: string;
 };

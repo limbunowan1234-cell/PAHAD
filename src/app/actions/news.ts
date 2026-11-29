@@ -59,7 +59,7 @@ export async function submitNews(_prev: FormState, fd: FormData): Promise<FormSt
     photos: JSON.stringify(photos), video,
     name, phone, email,
     credit: fd.get("credit") === "on",
-    status: "new" as const, review_note: "", reviewed_by: "", reviewed_at: "", sent_at: "",
+    status: "new" as const, review_note: "", reviewed_by: "", reviewed_at: "", sent_at: "", khabar_url: "",
     created_at: now, updated_at: now,
   };
   await db.insert("news_tips", row);

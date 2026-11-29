@@ -135,7 +135,7 @@ export const SCHEMA: Record<TableName, Record<string, ColType>> = {
   news_tips: {
     id: "text", headline: "text", story: "text", place: "text", district: "text", happened_on: "text", category: "text", photos: "text", video: "text",
     name: "text", phone: "text", email: "text", credit: "bool", status: "text", review_note: "text", reviewed_by: "text", reviewed_at: "text",
-    sent_at: "text", created_at: "text", updated_at: "text",
+    sent_at: "text", khabar_url: "text", created_at: "text", updated_at: "text",
   },
   birthdays: { id: "text", name: "text", role: "text", photo: "text", month: "int", day: "int", note: "text", active: "bool", created_at: "text" },
 };

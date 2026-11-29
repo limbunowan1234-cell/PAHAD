@@ -11,6 +11,12 @@ export const NEWS_DISTRICTS = ["Darjeeling", "Kalimpong", "Kurseong", "Mirik", "
 export const NEWS_STATUS: Record<NewsTipStatus, string> = { new: "New", approved: "Approved for Khabar Darjeeling", sent: "Sent to Khabar Darjeeling", rejected: "Not used" };
 export const MAX_NEWS_PHOTOS = 3;
 
+/** Where approved stories are posted automatically (Khabar Darjeeling's worker). Override with KHABAR_WEBHOOK_URL. */
+export const DEFAULT_KHABAR_WEBHOOK = "https://khabar-worker.limbunowan1234.workers.dev/partner-news/pahad";
+export const khabarWebhookUrl = () => process.env.KHABAR_WEBHOOK_URL || DEFAULT_KHABAR_WEBHOOK;
+/** Automatic posting is on when the shared secret is set (same value as PAHAD_WEBHOOK_SECRET on the Khabar worker). */
+export const autoPostingOn = () => Boolean(process.env.NEWS_FEED_TOKEN);
+
 /** Shown on the form and stored with every submission's consent. */
 export const NEWS_DISCLAIMER =
   "By sending this, you agree that PAHAD may check, edit and publish your news, and share it with our news partner Khabar Darjeeling and other media outlets and partners, on the web, social media and in print, with or without credit to you. We may contact you to verify it. Sending news does not guarantee it will be published.";

@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { deleteNewsTip, saveNewsTip, setNewsStatus } from "../../news-actions";
+import { deleteNewsTip, saveNewsTip, sendNewsToKhabar, setNewsStatus } from "../../news-actions";
 import { ActionButton, AdminForm, CopyButton, Disclosure } from "@/components/admin/client";
 import { Badge, Empty, Field, Notice, PageHeader } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { NEWS_CATEGORIES, NEWS_DISTRICTS, NEWS_STATUS, newsPhotos, toPlainText } from "@/lib/news";
+import { autoPostingOn, NEWS_CATEGORIES, NEWS_DISTRICTS, NEWS_STATUS, newsPhotos, toPlainText } from "@/lib/news";
 import { can, canView } from "@/lib/permissions";
 import type { NewsTipStatus } from "@/lib/types";
 
@@ -26,8 +26,7 @@ export default async function NewsAdmin({ searchParams }: PageProps<"/admin/news
   const all = (await db.all("news_tips")).sort((a, b) => b.created_at.localeCompare(a.created_at));
   const list = tab === "all" ? all : all.filter((t) => t.status === tab);
   const count = (k: NewsTipStatus) => all.filter((t) => t.status === k).length;
-  const webhook = Boolean(process.env.KHABAR_WEBHOOK_URL && process.env.NEWS_FEED_TOKEN);
-  const feed = Boolean(process.env.NEWS_FEED_TOKEN);
+  const auto = autoPostingOn();
 
   return (
     <>
@@ -37,7 +36,9 @@ export default async function NewsAdmin({ searchParams }: PageProps<"/admin/news
         actions={<Link href="/submit-news" target="_blank" className="btn btn-outline text-teal">Open the form</Link>}
       />
       <Notice>
-        Approved stories {webhook ? "are sent to Khabar Darjeeling automatically and " : ""}appear in the Khabar Darjeeling feed{feed ? "" : " once NEWS_FEED_TOKEN is set"}.
+        {auto
+          ? <>Automatic posting is <strong>on</strong>: approving a story publishes it on Khabar Darjeeling straight away.</>
+          : <>Automatic posting is <strong>off</strong> until NEWS_FEED_TOKEN is set in Vercel (and the same value as PAHAD_WEBHOOK_SECRET on the Khabar worker).</>}{" "}
         You can always use <strong>Copy for Khabar Darjeeling</strong> and paste the story into its editor. Contact details are never shared; the sender&apos;s name is only shared if they agreed to be credited.
       </Notice>
 
@@ -66,6 +67,7 @@ export default async function NewsAdmin({ searchParams }: PageProps<"/admin/news
                   {manage && (
                     <div className="flex flex-wrap gap-1">
                       {t.status !== "approved" && t.status !== "sent" && <ActionButton variant="primary" action={setNewsStatus.bind(null, t.id, "approved")}>Approve for Khabar Darjeeling</ActionButton>}
+                      {t.status === "approved" && auto && <ActionButton variant="primary" action={sendNewsToKhabar.bind(null, t.id)}>Send to Khabar Darjeeling now</ActionButton>}
                       {t.status === "approved" && <ActionButton action={setNewsStatus.bind(null, t.id, "sent")}>Mark as sent</ActionButton>}
                       {t.status !== "rejected" && <ActionButton action={setNewsStatus.bind(null, t.id, "rejected")}>Don&apos;t use</ActionButton>}
                       {t.status !== "new" && <ActionButton action={setNewsStatus.bind(null, t.id, "new")}>Move back to New</ActionButton>}
@@ -91,7 +93,7 @@ export default async function NewsAdmin({ searchParams }: PageProps<"/admin/news
                   <p><span className="font-semibold text-ink">{t.name}</span> {t.credit ? "(agreed to be credited)" : "(not to be credited)"}</p>
                   <p>{[t.phone, t.email].filter(Boolean).join(" · ")}</p>
                   {t.reviewed_by && <p>Reviewed by {t.reviewed_by}, {when(t.reviewed_at)}</p>}
-                  {t.sent_at && <p>Sent {when(t.sent_at)}</p>}
+                  {t.sent_at && <p>Sent {when(t.sent_at)}{t.khabar_url && <> · <a href={t.khabar_url} target="_blank" rel="noopener noreferrer" className="font-semibold text-teal underline">View on Khabar Darjeeling</a></>}</p>}
                   {t.review_note && <p className="sm:col-span-2">Note: {t.review_note}</p>}
                 </div>
 
