@@ -1,0 +1,214 @@
+"use server";
+
+import { updateTag } from "next/cache";
+import { db, newId } from "@/lib/db";
+import { fileFrom, guarded, log, now, str, type ActionState } from "@/lib/admin-helpers";
+import { safeUrl, toImageUrl } from "@/lib/drive";
+import {
+  DEFAULT_SPACES, EXPLORE_SETTING, FOOTER_SETTING, HERO, MAX_SPACES, parseFooterLines, parseSlides, parseSpaces, parseVideoLink,
+  sanitizeSlide, sanitizeSpace, SLIDES_SETTING, SPACES_SETTING, type LandingSlide, type LandingSpace,
+} from "@/lib/landing";
+import type { PublicUser } from "@/lib/types";
+
+// Home page content is managed by the President (Super Admin) only: "landing.manage".
+
+async function put(user: PublicUser, id: string, value: string) {
+  if (await db.get("settings", id)) await db.update("settings", id, { value, updated_by: user.name });
+  else await db.insert("settings", { id, value, updated_by: user.name, created_at: now() });
+  updateTag("settings");
+}
+
+const loadSlides = async () => parseSlides((await db.get("settings", SLIDES_SETTING))?.value) ?? [];
+const loadSpaces = async () => parseSpaces((await db.get("settings", SPACES_SETTING))?.value);
+const saveSlides = (user: PublicUser, list: LandingSlide[]) => put(user, SLIDES_SETTING, JSON.stringify(list));
+const saveSpaces = (user: PublicUser, list: LandingSpace[]) => put(user, SPACES_SETTING, JSON.stringify(list));
+
+/** "2026-12-01T09:30" from a datetime-local field, read as India time. */
+function istDate(fd: FormData, key: string) {
+  const v = str(fd, key, 20);
+  if (!v) return "";
+  const d = new Date(`${v.length === 16 ? `${v}:00` : v}+05:30`);
+  if (Number.isNaN(d.getTime())) throw new Error("Please check the publish and expiry dates.");
+  return d.toISOString();
+}
+
+async function imageFrom(fd: FormData, file: string, link: string, keep: string) {
+  const uploaded = await fileFrom(fd, file, "images");
+  if (uploaded) return uploaded;
+  const url = safeUrl(str(fd, link, 600));
+  if (url) return toImageUrl(url, 2400);
+  return fd.get(`${link}_clear`) === "on" ? "" : str(fd, keep, 600);
+}
+
+// ------------------------------------------------------------------ hero slides
+export async function saveSlide(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    const list = await loadSlides();
+    const id = str(fd, "id", 60);
+    const existing = id ? list.find((s) => s.id === id) : undefined;
+    if (id && !existing) throw new Error("This slide no longer exists.");
+    if (!existing && list.length >= HERO.maxSlides) throw new Error(`The Hero can have at most ${HERO.maxSlides} slides, including drafts and scheduled ones. Delete one first.`);
+
+    const media = str(fd, "media", 10) === "video" ? "video" : "image";
+    const videoInput = str(fd, "video", 600);
+    const video = videoInput ? parseVideoLink(videoInput) : null;
+    if (videoInput && !video) throw new Error("Paste a YouTube link, a Google Drive video link, or a direct .mp4 link.");
+    if (media === "video" && !video) throw new Error("Paste the video link for a video background.");
+    if (video) video.loop = fd.get("video_loop") === "on";
+
+    const image = await imageFrom(fd, "image_file", "image_link", "image");
+    const fallback = await imageFrom(fd, "fallback_file", "fallback_link", "fallback");
+    if (media === "image" && !image) throw new Error("Upload a background photo or paste its link.");
+    const publish_at = istDate(fd, "publish_at");
+    const expire_at = istDate(fd, "expire_at");
+    if (publish_at && expire_at && expire_at <= publish_at) throw new Error("The expiry time must be after the publish time.");
+
+    const slide = sanitizeSlide({
+      id: existing?.id ?? newId(),
+      label: str(fd, "label", 60),
+      title: str(fd, "title", 140),
+      desc: str(fd, "desc", 400),
+      button: { text: str(fd, "button_text", 40), href: str(fd, "button_href", 300) },
+      media, video, image, fallback,
+      image_mobile: await imageFrom(fd, "mobile_file", "mobile_link", "image_mobile"),
+      fit: str(fd, "fit", 10), focus: str(fd, "focus", 10), text_pos: str(fd, "text_pos", 10),
+      overlay: Number(str(fd, "overlay", 3)),
+      status: str(fd, "status", 12),
+      enabled: fd.get("enabled") !== "off",
+      publish_at, expire_at,
+    });
+    if (!slide) throw new Error("Please give the slide a title.");
+    if (str(fd, "button_href", 300) && !slide.button.href) throw new Error("The button link must be a page on this site (e.g. /about) or an https address.");
+    if (slide.button.text && !slide.button.href) throw new Error("Add a link for the button, or leave the button text empty.");
+
+    await saveSlides(user, existing ? list.map((s) => (s.id === slide.id ? slide : s)) : [...list, slide]);
+    await log(user, existing ? "updated" : "added", "home slide", slide.id, `${slide.title} (${slide.status})`);
+    return existing ? "Slide saved." : `Slide added (${list.length + 1} of ${HERO.maxSlides}).`;
+  });
+}
+
+export async function deleteSlide(id: string): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    const list = await loadSlides();
+    const s = list.find((x) => x.id === id);
+    if (!s) throw new Error("This slide no longer exists.");
+    await saveSlides(user, list.filter((x) => x.id !== id));
+    await log(user, "deleted", "home slide", id, s.title);
+    return "Slide deleted.";
+  });
+}
+
+export async function toggleSlide(id: string): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    const list = await loadSlides();
+    const s = list.find((x) => x.id === id);
+    if (!s) throw new Error("This slide no longer exists.");
+    await saveSlides(user, list.map((x) => (x.id === id ? { ...x, enabled: !x.enabled } : x)));
+    await log(user, s.enabled ? "hid" : "showed", "home slide", id, s.title);
+    return s.enabled ? "Slide hidden." : "Slide shown.";
+  });
+}
+
+export async function publishSlide(id: string): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    const list = await loadSlides();
+    const s = list.find((x) => x.id === id);
+    if (!s) throw new Error("This slide no longer exists.");
+    const status = s.status === "draft" ? "published" : "draft";
+    await saveSlides(user, list.map((x) => (x.id === id ? { ...x, status } : x)));
+    await log(user, status === "published" ? "published" : "unpublished", "home slide", id, s.title);
+    return status === "published" ? "Slide published." : "Slide moved back to drafts.";
+  });
+}
+
+export async function moveSlide(id: string, dir: -1 | 1): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    const list = await loadSlides();
+    const i = list.findIndex((x) => x.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= list.length) return "Already in place.";
+    [list[i], list[j]] = [list[j], list[i]];
+    await saveSlides(user, list);
+    return "Order saved.";
+  });
+}
+
+// ------------------------------------------------------------------ explore spaces
+export async function saveSpace(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    const list = await loadSpaces();
+    const id = str(fd, "id", 60);
+    const existing = id ? list.find((s) => s.id === id) : undefined;
+    if (id && !existing) throw new Error("This space no longer exists.");
+    if (!existing && list.length >= MAX_SPACES) throw new Error(`At most ${MAX_SPACES} spaces. Remove one first.`);
+    const space = sanitizeSpace({
+      id: existing?.id ?? newId(),
+      kind: str(fd, "kind", 20),
+      title: str(fd, "title", 60),
+      badge: str(fd, "badge", 60),
+      summary: str(fd, "summary", 200),
+      action: str(fd, "action", 30),
+      href: str(fd, "href", 300),
+      image: await imageFrom(fd, "image_file", "image_link", "image"),
+      hidden: fd.get("hidden") === "on",
+    });
+    if (!space) throw new Error("Give the space a title and a link (a page on this site such as /about, or an https address).");
+    await saveSpaces(user, existing ? list.map((s) => (s.id === space.id ? space : s)) : [...list, space]);
+    await log(user, existing ? "updated" : "added", "home space", space.id, space.title);
+    return existing ? "Space saved." : "Space added.";
+  });
+}
+
+export async function deleteSpace(id: string): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    const list = await loadSpaces();
+    const s = list.find((x) => x.id === id);
+    if (!s) throw new Error("This space no longer exists.");
+    await saveSpaces(user, list.filter((x) => x.id !== id));
+    await log(user, "deleted", "home space", id, s.title);
+    return "Space removed.";
+  });
+}
+
+export async function toggleSpace(id: string): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    const list = await loadSpaces();
+    const s = list.find((x) => x.id === id);
+    if (!s) throw new Error("This space no longer exists.");
+    await saveSpaces(user, list.map((x) => (x.id === id ? { ...x, hidden: !x.hidden } : x)));
+    return s.hidden ? "Space shown." : "Space hidden.";
+  });
+}
+
+export async function moveSpace(id: string, dir: -1 | 1): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    const list = await loadSpaces();
+    const i = list.findIndex((x) => x.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= list.length) return "Already in place.";
+    [list[i], list[j]] = [list[j], list[i]];
+    await saveSpaces(user, list);
+    return "Order saved.";
+  });
+}
+
+export async function resetSpaces(): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    await saveSpaces(user, DEFAULT_SPACES);
+    await log(user, "reset", "home spaces", "", "Back to the built-in spaces");
+    return "Spaces reset to the built-in list.";
+  });
+}
+
+// ------------------------------------------------------------------ section wording and footer
+export async function saveExploreAndFooter(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    await put(user, EXPLORE_SETTING, JSON.stringify({ kicker: str(fd, "kicker", 80), title: str(fd, "title", 100) }));
+    const lines = String(fd.get("footer") ?? "").slice(0, 3000);
+    const links = parseFooterLines(lines);
+    if (lines.trim() && !links.length) throw new Error('Write one footer link per line, like "About | /about".');
+    await put(user, FOOTER_SETTING, JSON.stringify(links));
+    await log(user, "updated", "home page", "", "Explore heading and footer links");
+    return "Saved.";
+  });
+}

@@ -12,6 +12,7 @@ import type { CustomPage, CustomPageFormat, FeaturedKind, PagePlacementKey, Poll
 import { POST_TYPE_LABEL, POST_TYPE_PATH } from "./utils";
 import { youTubeThumb, youTubeWatchUrl } from "./youtube";
 import { customPagePath } from "./menu";
+import { EXPLORE_SETTING, FOOTER_SETTING, parseExplore, parseFooter, parseSlides, parseSpaces, SLIDES_SETTING, SPACES_SETTING, type ExploreText, type FooterLink, type LandingSlide, type LandingSpace } from "./landing";
 
 /** settings row: "off" turns the whole Featured section off; anything else is on. */
 export const FEATURED_SWITCH = "featured:enabled";
@@ -323,4 +324,13 @@ export async function getLanguageSwitchOn(): Promise<boolean> {
   cacheLife("hours");
   cacheTag("settings");
   return (await db.get("settings", LANGUAGE_SWITCH_SETTING))?.value === "on";
+}
+
+/** Home page content from Admin → Home Page. `slides` is null until the President saves the first slide. */
+export async function getLandingConfig(): Promise<{ slides: LandingSlide[] | null; spaces: LandingSpace[]; explore: ExploreText; footer: FooterLink[]; at: number }> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("settings");
+  const [slides, spaces, explore, footer] = await Promise.all([SLIDES_SETTING, SPACES_SETTING, EXPLORE_SETTING, FOOTER_SETTING].map((id) => db.get("settings", id)));
+  return { slides: parseSlides(slides?.value), spaces: parseSpaces(spaces?.value), explore: parseExplore(explore?.value), footer: parseFooter(footer?.value), at: Date.now() };
 }

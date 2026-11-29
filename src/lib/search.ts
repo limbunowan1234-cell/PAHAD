@@ -30,6 +30,8 @@ const PAGES: { title: string; href: string; text: string }[] = [
   { title: "Our Work", href: "/our-work", text: "Human development, livelihoods, community development, research, Himalayan sustainability and heritage." },
   { title: "Programmes", href: "/programmes", text: "Turning priorities into practical work: community programmes and projects." },
   { title: "Knowledge & Research", href: "/knowledge", text: "Local knowledge, research, publications and learning resources." },
+  { title: "TATWA Library", href: "/tatwa", text: "TATWA research and knowledge library: reports, studies, documentation and learning resources." },
+  { title: "FRAME · PAHAD Media", href: "/frame", text: "FRAME media: news, stories, films, documentaries, photos and gallery." },
   { title: "Articles & Poetry", href: "/writings", text: "Articles, essays, stories and poems by PAHAD members and writers from the hills." },
   { title: "Birthdays", href: "/birthdays", text: "Birthdays of PAHAD members this week. Send your wishes." },
   { title: "News & Stories", href: "/news", text: "Announcements, programme updates and community stories." },

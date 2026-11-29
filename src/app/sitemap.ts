@@ -16,6 +16,8 @@ const pages: [path: string, priority: number, changeFrequency: Freq][] = [
   ["/our-work", 0.8, "monthly"],
   ["/programmes", 0.8, "weekly"],
   ["/knowledge", 0.8, "weekly"],
+  ["/tatwa", 0.8, "weekly"],
+  ["/frame", 0.8, "daily"],
   ["/membership", 0.8, "monthly"],
   ["/get-involved", 0.7, "monthly"],
   ["/team", 0.7, "monthly"],

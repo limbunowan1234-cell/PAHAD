@@ -45,12 +45,14 @@ export const nav: NavGroup[] = [
       { label: "Areas of Work", href: "/our-work", description: "Five connected areas, one purpose" },
       { label: "Programmes", href: "/programmes", description: "Turning priorities into practical work" },
       { label: "Knowledge & Research", href: "/knowledge", description: "Local knowledge, shared learning" },
+      { label: "TATWA Library", href: "/tatwa", description: "Research, reports and resources" },
     ],
   },
   {
     label: "Media",
-    href: "/news",
+    href: "/frame",
     items: [
+      { label: "FRAME", href: "/frame", description: "All of PAHAD's media in one place" },
       { label: "News & Stories", href: "/news", description: "Announcements and updates" },
       { label: "Live Events", href: "/events", description: "What’s on now and coming up" },
       { label: "Gallery", href: "/gallery", description: "Moments from our journey" },

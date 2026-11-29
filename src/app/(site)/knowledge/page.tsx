@@ -27,7 +27,9 @@ export default function KnowledgePage() {
         title="Local knowledge. Shared learning. Collective action."
         intro="Useful knowledge comes from lived experience, community memory, research, documentation and exchange."
         page="knowledge"
-      />
+      >
+        <Link href="/tatwa" className="btn btn-accent">Open the TATWA Library</Link>
+      </PageHero>
       <section className="container-page grid gap-6 py-20 md:grid-cols-3">
         {pillars.map(([t, d], i) => (
           <div key={t} className="rounded-[var(--radius-card)] border border-line p-7">
