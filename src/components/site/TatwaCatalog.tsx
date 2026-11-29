@@ -164,7 +164,7 @@ export function TatwaCatalog({ books, sections }: { books: Book[]; sections: Mod
               onPointerLeave={() => { drag.current.on = false; }}
               aria-label="Revolving shelf of books"
             >
-              {slots.length === 0 && <p className={s.emptyShelf}>No books match. Try other words or another topic.</p>}
+              {slots.length === 0 && <p className={s.emptyShelf}>{books.length ? "No books match. Try other words or another topic." : "Articles, poems, research and resources will appear on this shelf as PAHAD publishes them."}</p>}
               {slots.map((bi, i) => {
                 const b = shelf[bi];
                 return (

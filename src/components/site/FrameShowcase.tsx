@@ -119,7 +119,9 @@ export function FrameShowcase({ videos, sections }: { videos: FrameVideo[]; sect
             <img key={hero.id} className={s.heroBg} src={thumb(hero, true)} alt="" onError={onThumbError(hero)} />
             <div className={s.heroShade} aria-hidden />
             <div className={s.heroCopy}>
-              <p className={s.heroBadge}>{[hero.category, hero.contributor === "FRAME" ? sec.eyebrow || "FRAME Original" : hero.contributor].filter(Boolean).join(" · ")}</p>
+              {(hero.category || hero.contributor) && (
+                <p className={s.heroBadge}>{[hero.category, hero.contributor === "FRAME" ? sec.eyebrow || "FRAME Original" : hero.contributor].filter(Boolean).join(" · ")}</p>
+              )}
               <h2 className={s.heroTitle}>{hero.title}</h2>
               <p className={s.heroMeta}>{[hero.credit, hero.year, hero.duration].filter(Boolean).join(" · ")}</p>
               {hero.description && <p className={s.heroDesc}>{hero.description}</p>}
