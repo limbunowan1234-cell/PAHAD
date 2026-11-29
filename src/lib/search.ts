@@ -35,6 +35,7 @@ const PAGES: { title: string; href: string; text: string }[] = [
   { title: "Articles & Poetry", href: "/tatwa", text: "Articles, essays, stories and poems by PAHAD members and writers from the hills." },
   { title: "Birthdays", href: "/birthdays", text: "Birthdays of PAHAD members this week. Send your wishes." },
   { title: "News & Stories", href: "/news", text: "Announcements, programme updates and community stories." },
+  { title: "Send us your news", href: "/submit-news", text: "Send news from your village, ward or town to PAHAD, shared with Khabar Darjeeling and media partners." },
   { title: "Events", href: "/events", text: "Community conversations, workshops, meetings and upcoming events." },
   { title: "Gallery", href: "/gallery", text: "Photographs and moments from PAHAD's journey." },
   { title: "Local Films & Documentaries", href: "/frame#films", text: "Films, documentaries and videos from the Darjeeling hills, the Terai, the Dooars and the Himalaya." },

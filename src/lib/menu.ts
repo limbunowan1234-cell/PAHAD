@@ -96,6 +96,7 @@ export const BUILT_IN_PAGES: { label: string; href: string }[] = [
   { label: "Ways to Get Involved", href: "/get-involved" },
   { label: "Membership", href: "/membership" },
   { label: "Training (members)", href: "/training" },
+  { label: "Send us your news", href: "/submit-news" },
   { label: "Contact", href: "/contact" },
   { label: "Search", href: "/search" },
   { label: "Privacy", href: "/privacy" },

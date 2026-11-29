@@ -70,6 +70,7 @@ export const nav: NavGroup[] = [
       { label: "Ways to Get Involved", href: "/get-involved", description: "Volunteer, collaborate, share" },
       { label: "Membership", href: "/membership", description: "Apply to become a member" },
       { label: "Training (members)", href: "/training", description: "Training material for signed-in members" },
+      { label: "Send us your news", href: "/submit-news", description: "Stories for Khabar Darjeeling and our partners" },
       { label: "Contact", href: "/contact", description: "Start a conversation" },
     ],
   },

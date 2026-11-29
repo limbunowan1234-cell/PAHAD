@@ -6,7 +6,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import {
   Activity, Bell, Cake, Clapperboard, Languages, ListTree, Sparkles, Vote, CheckSquare, FileText, Gavel, Handshake, IdCard, Image as ImageIcon, Images, Inbox, LayoutDashboard, Loader2, LogOut, Megaphone, Menu, Network, Wallet,
-  ShieldCheck, UserCircle, Users, X, Smartphone, BadgeCheck, House, Film, Library, CalendarDays,
+  ShieldCheck, UserCircle, Users, X, Smartphone, BadgeCheck, House, Film, Library, CalendarDays, Newspaper,
 } from "lucide-react";
 import type { ActionState } from "@/app/admin/actions";
 import { keepValuesOnSubmit } from "@/lib/use-form-submit";
@@ -14,7 +14,7 @@ import { InstallAppButton } from "@/components/site/InstallApp";
 import { cn } from "@/lib/utils";
 
 // ------------------------------------------------------------------ sidebar
-const ICONS = { dashboard: LayoutDashboard, landing: House, frame: Film, tatwa: Library, eventsPage: CalendarDays, notifications: Bell, finance: Wallet, content: FileText, members: Users, tasks: CheckSquare, submissions: Inbox, gallery: ImageIcon, heroes: Images, people: IdCard, birthdays: Cake, structure: Network, meetings: Gavel, circulars: Megaphone, partners: Handshake, videos: Clapperboard, featured: Sparkles, menu: ListTree, translations: Languages, voting: Vote, plus: Smartphone, approvals: BadgeCheck, team: ShieldCheck, activity: Activity, account: UserCircle };
+const ICONS = { dashboard: LayoutDashboard, landing: House, news: Newspaper, frame: Film, tatwa: Library, eventsPage: CalendarDays, notifications: Bell, finance: Wallet, content: FileText, members: Users, tasks: CheckSquare, submissions: Inbox, gallery: ImageIcon, heroes: Images, people: IdCard, birthdays: Cake, structure: Network, meetings: Gavel, circulars: Megaphone, partners: Handshake, videos: Clapperboard, featured: Sparkles, menu: ListTree, translations: Languages, voting: Vote, plus: Smartphone, approvals: BadgeCheck, team: ShieldCheck, activity: Activity, account: UserCircle };
 export type NavKey = keyof typeof ICONS;
 
 export function AdminNav({
@@ -197,5 +197,21 @@ export function Disclosure({ summary, children, defaultOpen = false }: { summary
       </summary>
       <div className="border-t border-line p-5">{children}</div>
     </details>
+  );
+}
+
+/** Copies text to the clipboard (e.g. a news story ready to paste into Khabar Darjeeling). */
+export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try { await navigator.clipboard.writeText(text); setDone(true); setTimeout(() => setDone(false), 2000); } catch { setDone(false); }
+      }}
+      className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold text-teal hover:bg-sand"
+    >
+      {done ? "Copied" : label}
+    </button>
   );
 }

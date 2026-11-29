@@ -48,7 +48,7 @@ export const ROLES: RoleInfo[] = [
   { id: "honorary", code: "H1", label: "Honorary Member", tier: "Associates", level: 7,
     summary: "Respected for a speciality in any field, or holds a senior position in another organisation or business. Advises and trains members and admins; advice is non-binding. No voting rights." },
   { id: "sysadmin", code: "SYS", label: "Website Administrator", tier: "Executive Body", level: 9,
-    summary: "Builds and maintains the website. Part of the Executive Body: sees every part of the panel, including finance and voting, and votes in polls it is eligible for, but cannot approve, publish or change anything (except page banner photos). All decisions are made by the President." },
+    summary: "Builds and maintains the website. Part of the Executive Body: sees every part of the panel, including finance and voting, and votes in polls it is eligible for, but cannot approve, publish or change anything (except page banner photos and reviewing news submissions for Khabar Darjeeling). All decisions are made by the President." },
 ];
 
 const P: Role = "super_admin";
@@ -130,6 +130,8 @@ export const PERMISSIONS = {
   "videos.manage": [P], // add, approve, reject, edit, delete, publish, pages and ON/OFF
   "videos.permission": [P], // grant or revoke YouTube Embed Submission Permission
   "featured.manage": [P],
+  // News sent through pahad.org/submit-news: the Website Administrator reviews it for Khabar Darjeeling (the President can too).
+  "news.review": [P, SYS],
   // Home page (Hero slides, Explore spaces, footer links): the President (Super Admin) only.
   "landing.manage": [P],
 
