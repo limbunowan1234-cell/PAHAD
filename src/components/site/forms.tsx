@@ -5,6 +5,8 @@ import { useActionState, useState } from "react";
 import { keepValuesOnSubmit } from "@/lib/use-form-submit";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { applyForMembership, submitInquiry, type FormState } from "@/app/actions/public";
+import { submitNews } from "@/app/actions/news";
+import { MAX_NEWS_PHOTOS, NEWS_CATEGORIES, NEWS_DISCLAIMER, NEWS_DISTRICTS } from "@/lib/news";
 import { DEFAULT_MEMBER_CATEGORY, MAX_INTEREST_CHOICES, MEMBER_CATEGORIES } from "@/lib/membership";
 import type { SubmissionKind } from "@/lib/types";
 
@@ -190,6 +192,102 @@ export function MembershipForm({ interests }: { interests: string[] }) {
         {err(state, "consent") && <p id="consent-error" className="mt-1 text-sm text-red-700">{err(state, "consent")}</p>}
       </div>
       <Submit pending={pending}>Submit application</Submit>
+    </form>
+  );
+}
+
+/** pahad.org/submit-news: the public sends a news story; the Website Administrator reviews it for Khabar Darjeeling. */
+export function NewsForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(submitNews, null);
+  if (state?.ok) return <Success message={state.message} />;
+  const check = (name: string, children: React.ReactNode, required = true) => (
+    <div>
+      <label className="flex items-start gap-3 text-sm leading-relaxed text-ink">
+        <input type="checkbox" name={name} className="mt-1 h-4 w-4 shrink-0 accent-teal" {...aria(state, name)} />
+        <span>{children}{required && <span className="text-coral-700" aria-hidden> *</span>}</span>
+      </label>
+      {err(state, name) && <p id={`${name}-error`} className="mt-1 text-sm text-red-700">{err(state, name)}</p>}
+    </div>
+  );
+  return (
+    <form method="post" onSubmit={keepValuesOnSubmit(action)} className="relative space-y-6" noValidate>
+      <Honeypot />
+      {state && !state.ok && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{state.message}</p>}
+
+      <fieldset className="space-y-5">
+        <legend className="mb-1 font-display text-xl text-teal">The story</legend>
+        <Field label="Headline" name="headline" required error={err(state, "headline")}>
+          <input id="headline" name="headline" maxLength={160} className="field" placeholder="e.g. Landslide blocks Pankhabari road near Kurseong" {...aria(state, "headline")} />
+        </Field>
+        <Field label="What happened?" name="story" required error={err(state, "story")}>
+          <textarea id="story" name="story" rows={8} maxLength={8000} className="field" placeholder="What happened, where and when, who was involved, and how you know." {...aria(state, "story")} />
+        </Field>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Place" name="place" required error={err(state, "place")}>
+            <input id="place" name="place" maxLength={120} className="field" placeholder="Village, town or ward" {...aria(state, "place")} />
+          </Field>
+          <Field label="Area" name="district">
+            <select id="district" name="district" defaultValue="" className="field">
+              <option value="">Choose…</option>
+              {NEWS_DISTRICTS.map((d) => <option key={d}>{d}</option>)}
+            </select>
+          </Field>
+          <Field label="When did it happen?" name="happened_on" error={err(state, "happened_on")}>
+            <input id="happened_on" name="happened_on" type="date" className="field" {...aria(state, "happened_on")} />
+          </Field>
+          <Field label="Category" name="category">
+            <select id="category" name="category" defaultValue="Local news" className="field">
+              {NEWS_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+            </select>
+          </Field>
+        </div>
+      </fieldset>
+
+      <fieldset className="space-y-5">
+        <legend className="mb-1 font-display text-xl text-teal">Photos and video (optional)</legend>
+        <Field label={`Photos (up to ${MAX_NEWS_PHOTOS}, 4 MB in total)`} name="photos" error={err(state, "photos")}>
+          <input id="photos" name="photos" type="file" multiple accept="image/jpeg,image/png,image/webp" className="block w-full text-sm" {...aria(state, "photos")} />
+        </Field>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="…or a photo link" name="photo_link">
+            <input id="photo_link" name="photo_link" type="url" className="field" placeholder="Google Drive or https:// link" />
+          </Field>
+          <Field label="Video link" name="video">
+            <input id="video" name="video" type="url" className="field" placeholder="YouTube, Facebook or Drive link" />
+          </Field>
+        </div>
+      </fieldset>
+
+      <fieldset className="space-y-5">
+        <legend className="mb-1 font-display text-xl text-teal">About you</legend>
+        <p className="-mt-3 text-sm text-muted">Only PAHAD sees your contact details, to check the story with you. They are never shared with Khabar Darjeeling or anyone else.</p>
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Your name" name="name" required error={err(state, "name")}>
+            <input id="name" name="name" autoComplete="name" className="field" {...aria(state, "name")} />
+          </Field>
+          <Field label="Email" name="email" error={err(state, "email")}>
+            <input id="email" name="email" type="email" autoComplete="email" className="field" {...aria(state, "email")} />
+          </Field>
+          <Field label="Phone or WhatsApp" name="phone">
+            <input id="phone" name="phone" type="tel" autoComplete="tel" className="field" />
+          </Field>
+        </div>
+        {check("credit", "Credit me by name if this is published.", false)}
+      </fieldset>
+
+      <div className="rounded-2xl border border-coral/50 bg-cream/60 p-5">
+        <p className="text-xs font-bold uppercase tracking-[0.14em] text-coral-700">Please read: how your news is used</p>
+        <p className="mt-2 text-sm leading-relaxed text-ink">{NEWS_DISCLAIMER}</p>
+        <div className="mt-4 space-y-3">
+          {check("consent", <>I agree that my news may be published and <strong>distributed to Khabar Darjeeling and other media outlets and partners</strong>.</>)}
+          {check("truthful", "This is true to the best of my knowledge, and I took the photos or have permission to share them.")}
+        </div>
+      </div>
+
+      <p className="text-xs text-muted">
+        Don’t send passwords, identity numbers or anything that could put someone at risk. See our <Link href="/privacy" className="underline">privacy notice</Link>.
+      </p>
+      <Submit pending={pending}>Send news</Submit>
     </form>
   );
 }

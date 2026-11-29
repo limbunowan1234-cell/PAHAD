@@ -202,6 +202,34 @@ export type Circular = {
   created_at: string;
 };
 
+/** A news story sent through pahad.org/submit-news, reviewed by the Website Administrator (SYS) for Khabar Darjeeling. */
+export type NewsTipStatus = "new" | "approved" | "sent" | "rejected";
+export type NewsTip = {
+  id: string;
+  headline: string;
+  story: string;
+  place: string;
+  district: string;
+  /** YYYY-MM-DD, when it happened (optional). */
+  happened_on: string;
+  category: string;
+  /** JSON array of image URLs. */
+  photos: string;
+  video: string;
+  name: string;
+  phone: string;
+  email: string;
+  /** The sender agreed to be credited by name. */
+  credit: boolean;
+  status: NewsTipStatus;
+  review_note: string;
+  reviewed_by: string;
+  reviewed_at: string;
+  sent_at: string;
+  created_at: string;
+  updated_at: string;
+};
+
 export type SubmissionKind = "contact" | "idea" | "volunteer" | "collaborate" | "knowledge";
 export type Submission = {
   id: string;
@@ -732,5 +760,6 @@ export type Tables = {
   pages: CustomPage;
   translations: Translation;
   birthdays: Birthday;
+  news_tips: NewsTip;
 };
 export type TableName = keyof Tables;

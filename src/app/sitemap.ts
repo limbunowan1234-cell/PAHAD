@@ -34,6 +34,7 @@ const pages: [path: string, priority: number, changeFrequency: Freq][] = [
   ["/plus/delete-account", 0.2, "yearly"],
   ["/partners", 0.6, "monthly"],
   ["/contact", 0.5, "yearly"],
+  ["/submit-news", 0.6, "monthly"],
   ["/privacy", 0.2, "yearly"],
   ["/terms", 0.2, "yearly"],
 ];

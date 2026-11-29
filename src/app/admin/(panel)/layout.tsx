@@ -15,6 +15,7 @@ const NAV: { key: NavKey; label: string; href: string; perm: Permission }[] = [
   { key: "members", label: "Members", href: "/admin/members", perm: "members.view" },
   { key: "tasks", label: "Tasks", href: "/admin/tasks", perm: "tasks.view_own" },
   { key: "submissions", label: "Messages", href: "/admin/submissions", perm: "submissions.view" },
+  { key: "news", label: "News Submissions", href: "/admin/news", perm: "news.review" },
   { key: "gallery", label: "Gallery", href: "/admin/gallery", perm: "media.upload" },
   { key: "people", label: "Our Team", href: "/admin/people", perm: "people.manage" },
   { key: "birthdays", label: "Birthdays", href: "/admin/birthdays", perm: "people.manage" },
@@ -42,7 +43,7 @@ const NAV: { key: NavKey; label: string; href: string; perm: Permission }[] = [
 
 async function Shell({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const [tasks, submissions, posts, members, notes, finance, videos, myBallots, myReceipts, plusQueue, approvals] = await Promise.all([
+  const [tasks, submissions, posts, members, notes, finance, videos, myBallots, myReceipts, plusQueue, approvals, newsQueue] = await Promise.all([
     db.findBy("tasks", "assigned_to", user.id),
     can(user.role, "submissions.view") ? db.findBy("submissions", "status", "new") : Promise.resolve([]),
     can(user.role, "content.publish") ? db.findBy("posts", "status", "pending") : Promise.resolve([]),
@@ -54,6 +55,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
     db.findBy("poll_receipts", "user_id", user.id),
     canModeratePlus(user) ? db.findBy("plus_posts", "status", "unverified") : Promise.resolve([]),
     canApprovePublic(user) ? db.findBy("approvals", "status", "pending") : Promise.resolve([]),
+    can(user.role, "news.review") ? db.findBy("news_tips", "status", "new") : Promise.resolve([]),
   ]);
   // Open polls this member can still vote in.
   const votedIn = new Set(myReceipts.map((r) => r.poll_id));
@@ -70,6 +72,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
     voting: openBallots,
     plus: plusQueue.filter((p) => canVerifyPlusPost(user, p)).length,
     approvals: approvals.length,
+    news: newsQueue.length,
   };
   const sys = user.role === "sysadmin";
   const showPlus = canModeratePlus(user) || sys;
