@@ -37,6 +37,12 @@ const nextConfig: NextConfig = {
     const aliases = ["www.pahad.org", "pahad-official.vercel.app", "pahad-delta.vercel.app"];
     const moved = [
       { source: "/news/from-dsscolony-to-pahad", destination: "/news/pahad-and-dsscolony-shared-history", permanent: true },
+      // FRAME is the one home for media and every video; TATWA for all written content.
+      { source: "/films", destination: "/frame#films", permanent: true },
+      { source: "/media", destination: "/frame", permanent: true },
+      { source: "/videos", destination: "/frame#films", permanent: true },
+      { source: "/writings", destination: "/tatwa", permanent: true },
+      { source: "/library", destination: "/tatwa", permanent: true },
     ];
     return [...moved, ...aliases.map((host) => ({
       source: "/:path*",

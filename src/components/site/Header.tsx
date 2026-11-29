@@ -264,7 +264,7 @@ function LiveEventsButton({ onClick, active }: { onClick: () => void; active: bo
         <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-coral opacity-75" />
         <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-coral-700" />
       </span>
-      Live Events
+      Events
     </Link>
   );
 }

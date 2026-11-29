@@ -26,11 +26,11 @@ function builtInSlides(images: Record<string, string>, home: Awaited<ReturnType<
     { ...base, id: "built-in-1", ...video(undefined, img("home", HERO_PAGES.home.fallback)), label: home.eyebrow || "Darjeeling & Kalimpong hills · Our home", title: home.title || "People. Knowledge. Action.",
       desc: home.intro || "Working with people across the Darjeeling and Kalimpong hills, the Terai, the Dooars and the wider Himalayan region, so communities can shape their own future.", button: { text: "About PAHAD", href: "/about" } },
     ...(videoIds[0] ? [{ ...base, id: "built-in-2", ...video(videoIds[0], img("films", "/images/kanchenjunga-gaurav.jpg")), label: "Media", title: "Stories told by our communities",
-      desc: "Films and documentaries from the Darjeeling hills, the Terai, the Dooars and the wider Himalaya.", button: { text: "Watch films", href: "/films" } }] : []),
+      desc: "Films and documentaries from the Darjeeling hills, the Terai, the Dooars and the wider Himalaya.", button: { text: "Explore FRAME", href: "/frame" } }] : []),
     { ...base, id: "built-in-3", ...video(undefined, img("our-work", "/images/cloth-donation.jpg")), label: "About the Organisation", title: "Five connected areas. One shared purpose.",
       desc: "Human development, livelihoods, community development, research and Himalayan sustainability and heritage.", button: { text: "See our work", href: "/our-work" } },
     ...(videoIds[1] ? [{ ...base, id: "built-in-4", ...video(videoIds[1], "/images/hills-mural.jpg"), label: "Articles & Poetry", title: "Culture, heritage and memory",
-      desc: "Honouring the languages, traditions and knowledge carried across generations in the hills.", button: { text: "Articles & poetry", href: "/writings" } }] : []),
+      desc: "Honouring the languages, traditions and knowledge carried across generations in the hills.", button: { text: "Open TATWA", href: "/tatwa" } }] : []),
     { ...base, id: "built-in-5", ...video(undefined, img("events", "/images/naksha-2.jpg")), label: "Events", title: "Where neighbours and young leaders meet",
       desc: "Meetings, workshops, cultural programmes and community conversations across the hills.", button: { text: "Live events", href: "/events" } },
   ].slice(0, HERO.maxSlides);
@@ -74,7 +74,7 @@ export default async function HomePage() {
       lead: "Announcements, community stories, films and photos from PAHAD and our partners.",
       items: [
         ...news.map((p) => ({ heading: p.title, text: clip(p.excerpt || formatDate(p.published_at || p.created_at)), action: "Read", href: `${POST_TYPE_PATH.news}/${p.slug}` })),
-        ...(latestFilm ? [{ heading: `▶ ${latestFilm.title}`, text: clip(latestFilm.description || "A film from the hills."), action: "Watch", href: `/films#film-${latestFilm.id}` }] : []),
+        ...(latestFilm ? [{ heading: latestFilm.title, text: clip(latestFilm.description || "A film from the hills."), action: "Watch the film", href: `/frame#film-${latestFilm.id}` }] : []),
         { heading: "Gallery", text: "Photos from our programmes, events and community work.", action: "View photos", href: "/gallery" },
       ],
     },
@@ -122,6 +122,7 @@ export default async function HomePage() {
       destinations={destinations}
       explore={config.explore}
       footerLinks={config.footer}
+      asset={config.asset}
       birthdays={birthdays.map((b) => ({ id: b.id, name: b.name, role: b.role, month: b.month, day: b.day }))}
       fullName={site.fullName}
     />

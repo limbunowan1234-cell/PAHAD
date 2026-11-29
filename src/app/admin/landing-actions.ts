@@ -4,8 +4,9 @@ import { updateTag } from "next/cache";
 import { db, newId } from "@/lib/db";
 import { fileFrom, guarded, log, now, str, type ActionState } from "@/lib/admin-helpers";
 import { safeUrl, toImageUrl } from "@/lib/drive";
+import { cleanHref } from "@/lib/menu";
 import {
-  DEFAULT_SPACES, EXPLORE_SETTING, FOOTER_SETTING, HERO, MAX_SPACES, parseFooterLines, parseSlides, parseSpaces, parseVideoLink,
+  ASSET_SETTING, MAX_ASSET_HTML, parseAsset, DEFAULT_SPACES, EXPLORE_SETTING, FOOTER_SETTING, HERO, MAX_SPACES, parseFooterLines, parseSlides, parseSpaces, parseVideoLink,
   sanitizeSlide, sanitizeSpace, SLIDES_SETTING, SPACES_SETTING, type LandingSlide, type LandingSpace,
 } from "@/lib/landing";
 import type { PublicUser } from "@/lib/types";
@@ -210,5 +211,22 @@ export async function saveExploreAndFooter(_prev: ActionState, fd: FormData): Pr
     await put(user, FOOTER_SETTING, JSON.stringify(links));
     await log(user, "updated", "home page", "", "Explore heading and footer links");
     return "Saved.";
+  });
+}
+
+// ------------------------------------------------------------------ header asset (replaces the prayer flags)
+export async function saveHeaderAsset(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    const mode = str(fd, "mode", 10);
+    const html = String(fd.get("html") ?? "");
+    if (html.length > MAX_ASSET_HTML) throw new Error(`The HTML is too long (at most ${MAX_ASSET_HTML.toLocaleString()} characters).`);
+    const image = await imageFrom(fd, "image_file", "image_link", "image");
+    if (str(fd, "href", 300) && !cleanHref(str(fd, "href", 300))) throw new Error("The link must be a page on this site (e.g. /about) or an https address.");
+    const asset = parseAsset(JSON.stringify({ mode, image, html, alt: str(fd, "alt", 120), href: str(fd, "href", 300), height: str(fd, "height", 3) }));
+    if (mode === "image" && asset.mode === "none") throw new Error("Upload an image or paste its link, or choose “Nothing”.");
+    if (mode === "html" && asset.mode === "none") throw new Error("Paste the HTML, or choose “Nothing”.");
+    await put(user, ASSET_SETTING, JSON.stringify(asset));
+    await log(user, "updated", "home page", "", `Header asset: ${asset.mode}`);
+    return asset.mode === "none" ? "Header asset removed." : "Header asset saved.";
   });
 }

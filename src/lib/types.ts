@@ -249,7 +249,7 @@ export type TeamSection = (typeof TEAM_SECTIONS)[number];
 
 /** Website pages that can show videos and featured content (see lib/placements.ts). */
 export type PageKey =
-  | "home" | "about" | "our-work" | "programmes" | "knowledge" | "news" | "events" | "gallery" | "get-involved" | "membership" | "partners";
+  | "home" | "about" | "our-work" | "programmes" | "knowledge" | "news" | "events" | "gallery" | "get-involved" | "membership" | "partners" | "frame" | "tatwa";
 export type CustomPagePlacementKey = `custom:${string}`;
 export type PagePlacementKey = PageKey | CustomPagePlacementKey;
 

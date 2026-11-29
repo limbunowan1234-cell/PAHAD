@@ -10,9 +10,13 @@ export type MenuGroup = Omit<NavGroup, "items"> & { hidden?: boolean; items?: Me
 
 const LIMITS = { groups: 10, items: 20, label: 60, description: 120, href: 300 };
 
+/** Pages that moved: FRAME holds every video, TATWA all written content. Saved menus follow automatically. */
+const MOVED: Record<string, string> = { "/films": FILMS_PATH, "/writings": "/tatwa", "/media": "/frame", "/FRAME": "/frame", "/TATWA": "/tatwa" };
+
 /** Internal paths ("/news") or https links only. */
 export function cleanHref(href: unknown): string {
-  const h = String(href ?? "").trim().slice(0, LIMITS.href);
+  const raw = String(href ?? "").trim().slice(0, LIMITS.href);
+  const h = MOVED[raw] ?? raw;
   if (/^\/(?!\/)[\w\-./#?=&%]*$/.test(h)) return h;
   if (/^https:\/\/[^\s]+$/i.test(h)) return h;
   return "";
@@ -80,10 +84,12 @@ export const BUILT_IN_PAGES: { label: string; href: string }[] = [
   { label: "Areas of Work", href: "/our-work" },
   { label: "Programmes", href: "/programmes" },
   { label: "Knowledge & Research", href: "/knowledge" },
+  { label: "FRAME (Media)", href: "/frame" },
+  { label: "TATWA Library", href: "/tatwa" },
   { label: "News & Stories", href: "/news" },
-  { label: "Articles & Poetry", href: "/writings" },
+  { label: "Articles & Poetry", href: "/tatwa" },
   { label: "Birthdays", href: "/birthdays" },
-  { label: "Live Events", href: "/events" },
+  { label: "Events", href: "/events" },
   { label: "Gallery", href: "/gallery" },
   { label: "Local Films & Documentaries", href: FILMS_PATH },
   { label: "Partners", href: "/partners" },
@@ -100,7 +106,10 @@ export const customPagePath = (slug: string, format: CustomPageFormat = "standar
   format === "html" ? `/pages/${slug}` : `/${slug}`;
 
 const RESERVED_PAGE_SLUGS = new Set([
-  ...BUILT_IN_PAGES.map((page) => page.href.slice(1)),
+  ...BUILT_IN_PAGES.map((page) => page.href.slice(1).split("#")[0]),
+  ...Object.keys(MOVED).map((href) => href.slice(1).toLowerCase()), // these addresses redirect
+  "videos",
+  "library",
   "admin",
   "api",
   "pages",

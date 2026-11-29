@@ -171,7 +171,7 @@ export const DEFAULT_SPACES: LandingSpace[] = [
   { id: "about", kind: "about", title: "About the Organisation", badge: "Our story & mission", image: "", summary: "Who we are, how we work with communities across the hills, and what guides us.", action: "Visit space", href: "/about", hidden: false },
   { id: "media", kind: "media", title: "Media", badge: "FRAME · News, films & photos", image: "", summary: "News and stories, films and documentaries, and moments from our journey.", action: "Explore media", href: "/frame", hidden: false },
   { id: "events", kind: "events", title: "Events", badge: "Gatherings & workshops", image: "", summary: "Meetings, workshops, cultural programmes and volunteer days.", action: "See events", href: "/events", hidden: false },
-  { id: "writings", kind: "writings", title: "Articles & Poetry", badge: "Articles, essays & verse", image: "/images/heritage-statue.png", summary: "Articles, essays, stories and poems from the hills.", action: "Read writings", href: "/writings", hidden: false },
+  { id: "writings", kind: "writings", title: "Articles & Poetry", badge: "Articles, essays & verse", image: "/images/heritage-statue.png", summary: "Articles, essays, stories and poems from the hills.", action: "Read in TATWA", href: "/tatwa", hidden: false },
   { id: "knowledge", kind: "knowledge", title: "Research & Knowledge", badge: "TATWA Library", image: "", summary: "Research, reports and knowledge resources from PAHAD.", action: "Open the library", href: "/tatwa", hidden: false },
   { id: "pahadplus", kind: "pahadplus", title: "PAHAD+ App", badge: "Community app", image: "/images/kanchenjunga-gaurav.jpg", summary: "Events, places to roam, local businesses, alerts and jobs from the hills, on your phone.", action: "Open the app", href: "/plus", hidden: false },
   { id: "birthdays", kind: "birthdays", title: "Birthdays", badge: "Milestones & wishes", image: "", summary: "Celebrate the birthdays of PAHAD members with warm wishes.", action: "Send wishes", href: "/birthdays", hidden: true },
@@ -242,5 +242,32 @@ export function parseFooter(value: string | undefined | null): FooterLink[] {
     return Array.isArray(list) ? list.map((l) => ({ label: text(l?.label, 40), href: cleanHref(l?.href) })).filter((l) => l.label && l.href).slice(0, 12) : DEFAULT_FOOTER_LINKS;
   } catch {
     return DEFAULT_FOOTER_LINKS;
+  }
+}
+
+// ------------------------------------------------------------------ header asset (where the prayer flags were)
+export const ASSET_SETTING = "landing:asset";
+export type HeaderAsset = { mode: "none" | "image" | "html"; image: string; alt: string; href: string; height: number; html: string };
+export const NO_ASSET: HeaderAsset = { mode: "none", image: "", alt: "", href: "", height: 72, html: "" };
+export const MAX_ASSET_HTML = 20_000;
+
+export function parseAsset(value: string | undefined | null): HeaderAsset {
+  try {
+    const v = JSON.parse(value || "null") as Record<string, unknown> | null;
+    if (!v) return NO_ASSET;
+    const mode = oneOf(v.mode, ["none", "image", "html"] as const, "none");
+    const a: HeaderAsset = {
+      mode,
+      image: cleanImage(v.image),
+      alt: text(v.alt, 120),
+      href: cleanHref(v.href),
+      height: Math.max(32, Math.min(160, Math.round(Number(v.height) || 72))),
+      html: String(v.html ?? "").slice(0, MAX_ASSET_HTML),
+    };
+    if (mode === "image" && !a.image) return NO_ASSET;
+    if (mode === "html" && !a.html.trim()) return NO_ASSET;
+    return a;
+  } catch {
+    return NO_ASSET;
   }
 }

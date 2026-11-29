@@ -177,6 +177,11 @@ export function canEditBanners(u: Pick<PublicUser, "role" | "can_manage_menu">):
   return can(u.role, "site.images") || canManageMenu(u);
 }
 
+/** Can this account change the FRAME, TATWA and Events page modules? The President, L1, or people allowed menu editing. */
+export function canEditModules(u: Pick<PublicUser, "role" | "can_manage_menu">): boolean {
+  return can(u.role, "landing.manage") || canManageMenu(u);
+}
+
 /** Can this account edit the website menu and pages? */
 export function canManageMenu(u: Pick<PublicUser, "role" | "can_manage_menu">): boolean {
   return can(u.role, "menu.manage") || Boolean(u.can_manage_menu);

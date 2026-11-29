@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import {
-  deleteSlide, deleteSpace, moveSlide, moveSpace, publishSlide, resetSpaces, saveExploreAndFooter, saveSlide, saveSpace, toggleSlide, toggleSpace,
+  deleteSlide, deleteSpace, moveSlide, moveSpace, publishSlide, resetSpaces, saveExploreAndFooter, saveHeaderAsset, saveSlide, saveSpace, toggleSlide, toggleSpace,
 } from "../../landing-actions";
 import { ActionButton, AdminForm, Disclosure } from "@/components/admin/client";
 import { Badge, Card, Field, Notice, PageHeader } from "@/components/admin/ui";
@@ -8,7 +8,7 @@ import { SlideView } from "@/components/landing/HeroCarousel";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import {
-  EXPLORE_SETTING, FOOTER_SETTING, HERO, MAX_SPACES, parseExplore, parseFooter, parseSlides, parseSpaces, SLIDE_LABELS, SLIDES_SETTING, slideState,
+  ASSET_SETTING, MAX_ASSET_HTML, parseAsset, EXPLORE_SETTING, FOOTER_SETTING, HERO, MAX_SPACES, parseExplore, parseFooter, parseSlides, parseSpaces, SLIDE_LABELS, SLIDES_SETTING, slideState,
   SPACE_KIND_LABEL, SPACE_KINDS, SPACES_SETTING, videoLink, type LandingSlide, type LandingSpace,
 } from "@/lib/landing";
 import { can, canView } from "@/lib/permissions";
@@ -126,7 +126,8 @@ export default async function LandingAdmin() {
   const user = await requireUser();
   if (!canView(user.role, "landing.manage")) redirect("/admin");
   const manage = can(user.role, "landing.manage");
-  const [slidesRow, spacesRow, exploreRow, footerRow] = await Promise.all([SLIDES_SETTING, SPACES_SETTING, EXPLORE_SETTING, FOOTER_SETTING].map((id) => db.get("settings", id)));
+  const [slidesRow, spacesRow, exploreRow, footerRow, assetRow] = await Promise.all([SLIDES_SETTING, SPACES_SETTING, EXPLORE_SETTING, FOOTER_SETTING, ASSET_SETTING].map((id) => db.get("settings", id)));
+  const asset = parseAsset(assetRow?.value);
   const slides = parseSlides(slidesRow?.value);
   const spaces = parseSpaces(spacesRow?.value);
   const explore = parseExplore(exploreRow?.value);
@@ -197,6 +198,31 @@ export default async function LandingAdmin() {
         </ol>
         {list.length > 0 && <p className="mt-3 text-xs text-muted">Tip: save a slide as a Draft first and check its preview here, then press Publish.</p>}
       </section>
+
+      <Card title="Header asset" className="mb-10">
+        <p className="mb-4 text-sm text-muted">
+          The space on the right of the PAHAD name at the top of the home page. Show nothing, an image (a logo, seal or artwork, optionally linked),
+          or your own HTML (shown in a safe, separate frame). Currently: <strong>{asset.mode === "none" ? "Nothing" : asset.mode === "image" ? "Image" : "HTML"}</strong>.
+        </p>
+        <AdminForm action={saveHeaderAsset}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label="Show">
+              <select name="mode" defaultValue={asset.mode} className="field" disabled={!manage}>
+                <option value="none">Nothing</option>
+                <option value="image">An image</option>
+                <option value="html">Custom HTML</option>
+              </select>
+            </Field>
+            <Field label="Height (px)" hint="32 to 160."><input name="height" type="number" min={32} max={160} defaultValue={asset.height} className="field" disabled={!manage} /></Field>
+            <ImageFields name="image" label="Image" value={asset.image} hint="PNG with a transparent background, SVG-like logos as PNG, or JPG/WebP. Up to 4 MB." />
+            <Field label="Image description (for screen readers)"><input name="alt" maxLength={120} defaultValue={asset.alt} className="field" disabled={!manage} /></Field>
+            <Field label="Link when clicked (optional)"><input name="href" maxLength={300} defaultValue={asset.href} className="field" placeholder="/about or https://…" disabled={!manage} /></Field>
+            <Field label="Custom HTML" className="sm:col-span-2" hint={`Up to ${MAX_ASSET_HTML.toLocaleString()} characters, including any <style>. Scripts run in an isolated frame with no access to the site.`}>
+              <textarea name="html" rows={6} defaultValue={asset.html} className="field font-mono text-sm" disabled={!manage} placeholder={'<div style="color:#f5c869;font:600 14px sans-serif">…</div>'} />
+            </Field>
+          </div>
+        </AdminForm>
+      </Card>
 
       <section className="mb-10">
         <h2 className="mb-1 font-display text-2xl text-teal">Spaces to explore</h2>

@@ -24,6 +24,7 @@
 .landing :focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) {
   .landing *, .landing *::before, .landing *::after { animation: none !important; transition: none !important; }
+
 }
 
 /* Nepali Dhaka Top Geometric Loom Ribbon */
@@ -102,80 +103,6 @@
   letter-spacing:.03em;
   color:var(--gold-soft);
   line-height:1.35;
-}
-
-/* Interactive Fluttering Five-Element Himalayan Prayer Flags */
-.prayer-flags-wrap{
-  display:flex;
-  flex-direction:column;
-  align-items:flex-end;
-  justify-content:center;
-  gap:6px;
-}
-
-.prayer-cord{
-  position:relative;
-  display:flex;
-  align-items:flex-start;
-  gap:8px;
-  padding:4px 10px 0;
-}
-
-.prayer-cord::before{
-  content:'';
-  position:absolute;
-  top:4px;
-  left:0;
-  right:0;
-  height:2px;
-  background:linear-gradient(90deg, rgba(245,200,105,.35), rgba(245,200,105,.85), rgba(245,200,105,.35));
-}
-
-.flag-item{
-  position:relative;
-  width:34px;
-  height:42px;
-  border:none;
-  border-radius:2px 2px 5px 5px;
-  padding:4px 2px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  justify-content:center;
-  font-size:11px;
-  font-weight:800;
-  color:rgba(15,23,20,.88);
-  box-shadow:0 5px 12px rgba(0,0,0,.35);
-  transform-origin:top center;
-  animation:flagBreeze 3.4s ease-in-out infinite;
-  transition:transform .2s ease, filter .2s ease;
-}
-
-.flag-item:hover{filter:brightness(1.12);transform:scale(1.08)}
-.flag-item.gust{animation:flagGust .65s ease-out}
-
-.flag-blue{background:#2d6ca8;color:#f5fbff;animation-delay:0s}
-.flag-white{background:#f5f0e4;color:#1b2823;animation-delay:.25s}
-.flag-red{background:#c53b31;color:#fff8ee;animation-delay:.5s}
-.flag-green{background:#237552;color:#f4fff9;animation-delay:.75s}
-.flag-yellow{background:#e5a428;color:#231804;animation-delay:1s}
-
-@keyframes flagBreeze{
-  0%,100%{transform:rotate(-2.5deg) skewX(-1deg)}
-  50%{transform:rotate(3.5deg) skewX(2deg)}
-}
-@keyframes flagGust{
-  0%{transform:rotate(0deg) scale(1)}
-  35%{transform:rotate(14deg) skewX(7deg) scale(1.08)}
-  70%{transform:rotate(-8deg) skewX(-4deg)}
-  100%{transform:rotate(0deg) scale(1)}
-}
-
-.flag-blessing-caption{
-  font-size:.7rem;
-  color:rgba(255,248,238,.78);
-  letter-spacing:.02em;
-  min-height:1.1em;
 }
 
 /* Sticky Navigation Header with Single-Line Categories & Search */
@@ -431,124 +358,6 @@
   outline:none;
 }
 
-/* Full-Bleed Photo & YouTube Video Hero Carousel */
-.hero-section{
-  position:relative;
-  width:100%;
-  min-height:clamp(540px, 76vh, 780px);
-  display:flex;
-  flex-direction:column;
-  justify-content:space-between;
-  overflow:hidden;
-  background:#06110d;
-}
-
-.hero-slides-stage{
-  position:absolute;
-  inset:0;
-  z-index:0;
-}
-
-.hero-slide{
-  position:absolute;
-  inset:0;
-  opacity:0;
-  visibility:hidden;
-  transition:opacity 1.15s ease-in-out, visibility 1.15s ease-in-out;
-}
-
-.hero-slide.active{
-  opacity:1;
-  visibility:visible;
-}
-
-.hero-slide-img{
-  width:100%;
-  height:100%;
-  object-fit:cover;
-  transform:scale(1.03);
-  transition:transform 8s ease-out;
-}
-.hero-slide.active .hero-slide-img{
-  transform:scale(1.1);
-}
-
-.hero-video-frame{
-  position:absolute;
-  top:50%;
-  left:50%;
-  width:118vw;
-  height:66.38vw;
-  min-width:177.78vh;
-  min-height:118vh;
-  transform:translate(-50%, -50%);
-  border:0;
-  pointer-events:none;
-}
-
-.hero-vignette{
-  position:absolute;
-  inset:0;
-  z-index:1;
-  background:
-    linear-gradient(95deg, rgba(6,17,13,.9) 0%, rgba(6,17,13,.6) 52%, rgba(6,17,13,.26) 100%),
-    linear-gradient(180deg, rgba(6,17,13,.3) 0%, transparent 40%, rgba(6,17,13,.96) 100%);
-}
-
-.hero-content-wrap{
-  position:relative;
-  z-index:3;
-  max-width:1380px;
-  width:100%;
-  margin:auto auto 0;
-  padding:64px 5.2% 28px;
-}
-
-.hero-copy-box{
-  max-width:680px;
-}
-
-.hero-eyebrow{
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  padding:6px 14px;
-  border-radius:999px;
-  background:rgba(224,159,36,.18);
-  border:1px solid rgba(224,159,36,.48);
-  color:var(--gold-soft);
-  font-size:.74rem;
-  font-weight:700;
-  letter-spacing:.1em;
-  text-transform:uppercase;
-  margin-bottom:14px;
-}
-
-.hero-title{
-  margin:0 0 14px;
-  font-family:var(--serif);
-  font-size:clamp(2.1rem, 4.6vw, 3.85rem);
-  font-weight:700;
-  line-height:1.06;
-  color:#fff8ee;
-  text-shadow:0 6px 28px rgba(0,0,0,.55);
-}
-
-.hero-desc{
-  margin:0 0 24px;
-  font-size:clamp(.95rem, 1.35vw, 1.12rem);
-  line-height:1.65;
-  color:rgba(255,248,238,.88);
-  max-width:58ch;
-}
-
-.hero-cta-row{
-  display:flex;
-  align-items:center;
-  gap:12px;
-  flex-wrap:wrap;
-}
-
 .btn{
   display:inline-flex;
   align-items:center;
@@ -569,50 +378,6 @@
   color:#171003;
   box-shadow:0 10px 24px rgba(224,159,36,.32);
 }
-
-.btn-outline{
-  background:rgba(255,255,255,.1);
-  border-color:rgba(255,255,255,.32);
-  color:#fff8ee;
-  backdrop-filter:blur(8px);
-}
-.btn-outline:hover{background:rgba(255,255,255,.18)}
-
-/* Hero Bottom Carousel Controls & Slide Strip */
-.hero-bottom{
-  position:relative;
-  z-index:3;
-  max-width:1380px;
-  width:100%;
-  margin:0 auto;
-  padding:16px 5.2% 34px;
-  display:flex;
-  align-items:center;
-  justify-content:flex-end;
-  gap:16px;
-  flex-wrap:wrap;
-  border-top:1px solid rgba(255,255,255,.1);
-}
-
-.hero-arrows{
-  display:flex;
-  align-items:center;
-  gap:8px;
-}
-
-.arrow-btn{
-  width:38px;
-  height:38px;
-  border-radius:50%;
-  border:1px solid rgba(255,255,255,.28);
-  background:rgba(7,19,15,.75);
-  color:#fff8ee;
-  font-size:1rem;
-  display:grid;
-  place-items:center;
-  transition:all .2s ease;
-}
-.arrow-btn:hover{border-color:var(--gold);color:var(--gold-soft)}
 
 /* Himalayan Ridge Silhouette Divider */
 .ridge-divider{
@@ -644,32 +409,6 @@
   flex-direction:column;
   align-items:center;
   gap:10px;
-}
-
-.shuffle-spaces-btn{
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  background:rgba(224,159,36,.15);
-  border:1px solid rgba(224,159,36,.44);
-  color:var(--gold-soft);
-  font-size:.76rem;
-  font-weight:700;
-  padding:7px 15px;
-  border-radius:999px;
-  transition:all .22s ease;
-}
-.shuffle-spaces-btn:hover{
-  background:rgba(224,159,36,.26);
-  border-color:var(--gold);
-  transform:translateY(-1px);
-}
-.shuffle-spaces-btn .shuffle-icon{
-  display:inline-block;
-  transition:transform .4s ease;
-}
-.shuffle-spaces-btn.spinning .shuffle-icon{
-  transform:rotate(360deg);
 }
 
 .section-kicker{
@@ -1006,9 +745,6 @@
     flex-direction:column;
     gap:10px;
   }
-  .prayer-flags-wrap{
-    align-items:center;
-  }
   .nav-shell{
     flex-wrap:wrap;
   }
@@ -1033,6 +769,7 @@
     border-radius:12px;
     padding:10px 14px;
   }
+
 }
 
 @media (max-width: 640px){
@@ -1045,8 +782,18 @@
   .dest-summary{display:block;font-size:.78rem}
   .dest-action{font-size:.74rem}
   .dest-modal-card{padding:18px 16px 20px}
+
 }
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .footer-links{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px}
 .footer-links a:hover{color:var(--gold-soft)}
+
+
+/* Header asset (Admin → Home Page), where the prayer flags used to be */
+.header-asset{display:inline-flex;align-items:center;justify-content:flex-end}
+.header-asset-img{width:auto;max-width:min(360px,80vw);object-fit:contain;display:block}
+.header-asset-frame{width:min(360px,80vw);border:0;background:transparent;display:block}
+.inline-icon{display:inline-block;vertical-align:-2px;color:var(--gold-soft)}
+.dest-action svg,.btn svg,.search-toggle-btn svg,.dashboard-login-btn svg{flex-shrink:0}
+.dest-action{display:inline-flex;align-items:center;gap:6px}

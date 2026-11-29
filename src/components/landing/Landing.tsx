@@ -7,7 +7,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { birthdayGroups, birthdayLabel } from "@/lib/birthdays";
 import type { Birthday } from "@/lib/types";
 import { HeroCarousel } from "./HeroCarousel";
-import type { ExploreText, FooterLink, LandingSlide, SpaceKind } from "@/lib/landing";
+import type { ExploreText, FooterLink, HeaderAsset, LandingSlide, SpaceKind } from "@/lib/landing";
+import { ArrowRight, Cake, Search, UserRound, X } from "lucide-react";
 import s from "./landing.module.css";
 
 export type Destination = {
@@ -26,24 +27,15 @@ type BirthdayLite = Pick<Birthday, "id" | "name" | "role" | "month" | "day">;
 
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
-const FLAGS = [
-  { cls: "flag-blue", letter: "ॐ", blessing: "Sky · Peace and clear horizons for every valley in the hills." },
-  { cls: "flag-white", letter: "म", blessing: "Cloud · Clean water and fresh mountain air for all." },
-  { cls: "flag-red", letter: "णि", blessing: "Fire · Warmth, courage and thriving livelihoods." },
-  { cls: "flag-green", letter: "प", blessing: "Water · Living forests, fertile terraces and clean springs." },
-  { cls: "flag-yellow", letter: "द्मे", blessing: "Earth · Shared wisdom and lasting community harmony." },
-];
 
 /** Today in India (YYYY-MM-DD), read in the visitor's browser so the page itself can stay cached. */
 const todayIst = () => new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 
-export function Landing({ slides, renderedAt, destinations, explore, footerLinks, birthdays, fullName }: { slides: LandingSlide[]; renderedAt: number; destinations: Destination[]; explore: ExploreText; footerLinks: FooterLink[]; birthdays: BirthdayLite[]; fullName: string }) {
+export function Landing({ slides, renderedAt, destinations, explore, footerLinks, asset, birthdays, fullName }: { slides: LandingSlide[]; renderedAt: number; destinations: Destination[]; explore: ExploreText; footerLinks: FooterLink[]; asset: HeaderAsset; birthdays: BirthdayLite[]; fullName: string }) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [caption, setCaption] = useState("Tap any prayer flag for a Himalayan blessing");
-  const [gust, setGust] = useState(-1);
   const [toast, setToast] = useState("");
   const [modal, setModal] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -68,7 +60,6 @@ export function Landing({ slides, renderedAt, destinations, explore, footerLinks
   }, [modal]);
 
   const open = (key: string) => { setMenuOpen(false); setModal(key); };
-  const flag = (i: number) => { setGust(i); setTimeout(() => setGust(-1), 700); setCaption(FLAGS[i].blessing); showToast(FLAGS[i].blessing); };
   const search = () => {
     if (!searchOpen) { setSearchOpen(true); setTimeout(() => searchRef.current?.focus(), 50); return; }
     const q = query.trim();
@@ -84,7 +75,7 @@ export function Landing({ slides, renderedAt, destinations, explore, footerLinks
     <div className={s.landing}>
       <div className={s["dhaka-ribbon"]} aria-hidden />
 
-      {/* Crest banner: PAHAD emblem, name and the five-element prayer flags */}
+      {/* Crest banner: PAHAD emblem and name, with an optional asset chosen in Admin → Home Page */}
       <header className={s["sacred-banner"]}>
         <div className={s["sacred-inner"]}>
           <Link href="/" className={s["crest-lockup"]} aria-label="PAHAD home">
@@ -94,17 +85,7 @@ export function Landing({ slides, renderedAt, destinations, explore, footerLinks
               <span className={s["crest-acronym"]}>{fullName}</span>
             </span>
           </Link>
-          <div className={s["prayer-flags-wrap"]}>
-            <div className={s["prayer-cord"]} role="group" aria-label="Himalayan five-element prayer flags">
-              {FLAGS.map((f, i) => (
-                <button key={f.cls} type="button" onClick={() => flag(i)} aria-label={f.blessing}
-                  className={cx(s["flag-item"], s[f.cls], gust >= 0 && s.gust)} style={gust >= 0 ? { animationDelay: `${Math.abs(i - gust) * 70}ms` } : undefined}>
-                  {f.letter}
-                </button>
-              ))}
-            </div>
-            <div className={s["flag-blessing-caption"]} aria-live="polite">{caption}</div>
-          </div>
+          {asset.mode !== "none" && <HeaderAssetView asset={asset} />}
         </div>
       </header>
 
@@ -119,15 +100,14 @@ export function Landing({ slides, renderedAt, destinations, explore, footerLinks
             {destinations.map((d) => (
               <button key={d.key} type="button" className={cx(s["nav-cat-btn"], modal === d.key && s.active)} onClick={() => open(d.key)}>{d.title}</button>
             ))}
-            <Link href="/admin/login" className={s["nav-cat-btn"]}>User Dashboard</Link>
           </div>
           <div className={s["nav-tools"]}>
             <form className={cx(s["search-box"], searchOpen && s.open)} role="search" action="/search" onSubmit={(e) => { e.preventDefault(); search(); }}>
               <input ref={searchRef} type="search" name="q" className={s["search-input"]} value={query} onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => { if (e.key === "Escape") setSearchOpen(false); }} placeholder="Search PAHAD..." aria-label="Search PAHAD" />
-              <button type="submit" className={s["search-toggle-btn"]} aria-label="Search"><span aria-hidden>🔍</span><span>Search</span></button>
+              <button type="submit" className={s["search-toggle-btn"]} aria-label="Search"><Search size={16} strokeWidth={2.25} aria-hidden /><span>Search</span></button>
             </form>
-            <Link href="/admin/login" className={s["dashboard-login-btn"]}><span aria-hidden>🏔️</span><span>User Login</span></Link>
+            <Link href="/admin/login" className={s["dashboard-login-btn"]}><UserRound size={16} strokeWidth={2.25} aria-hidden /><span>User Login</span></Link>
           </div>
         </div>
       </nav>
@@ -167,7 +147,7 @@ export function Landing({ slides, renderedAt, destinations, explore, footerLinks
                       <span className={s["dest-badge"]}>{d.badge}</span>
                       <span className={s["dest-title"]}>{d.title}</span>
                       <span className={s["dest-summary"]}>{d.summary}</span>
-                      <span className={s["dest-action"]}>{d.action} →</span>
+                      <span className={s["dest-action"]}>{d.action} <ArrowRight size={14} strokeWidth={2.5} aria-hidden /></span>
                     </span>
                   </button>
                 );
@@ -199,7 +179,7 @@ export function Landing({ slides, renderedAt, destinations, explore, footerLinks
                   <button key={d.key} type="button" className={cx(s["modal-tab-btn"], d.key === active.key && s.active)} onClick={() => setModal(d.key)}>{d.title}</button>
                 ))}
               </div>
-              <button type="button" className={s["modal-close-btn"]} onClick={() => setModal(null)} aria-label="Close">✕</button>
+              <button type="button" className={s["modal-close-btn"]} onClick={() => setModal(null)} aria-label="Close"><X size={18} aria-hidden /></button>
             </div>
             <h2 className={s["modal-body-title"]} id="modal-title">{active.title}</h2>
             <p className={s["modal-body-lead"]}>{active.lead}</p>
@@ -208,7 +188,7 @@ export function Landing({ slides, renderedAt, destinations, explore, footerLinks
                 [...bdays.today, ...bdays.week, ...bdays.later].length ? (
                   [...bdays.today, ...bdays.week, ...bdays.later].slice(0, 6).map((b) => (
                     <div key={b.id} className={s["modal-item-box"]}>
-                      <h4>🎂 {b.name}</h4>
+                      <h4><Cake size={16} className={s["inline-icon"]} aria-hidden /> {b.name}</h4>
                       <p>{b.inDays === 0 ? "Celebrating today! Happy birthday from all of us at PAHAD." : b.inDays === 1 ? `Tomorrow · ${birthdayLabel(b)}` : birthdayLabel(b)}{b.role ? ` · ${b.role}` : ""}</p>
                       <button type="button" className={cx(s["mini-action-btn"], s.done)} onClick={() => showToast(`Warm birthday wishes to ${b.name}!`)}>Send wishes</button>
                     </div>
@@ -227,7 +207,7 @@ export function Landing({ slides, renderedAt, destinations, explore, footerLinks
               )}
             </div>
             <div style={{ marginTop: 20 }}>
-              <Link href={active.href} className={cx(s.btn, s["btn-gold"])} onClick={() => setModal(null)}>Open {active.title} →</Link>
+              <Link href={active.href} className={cx(s.btn, s["btn-gold"])} onClick={() => setModal(null)}>Open {active.title} <ArrowRight size={16} strokeWidth={2.5} aria-hidden /></Link>
             </div>
           </div>
         </div>
@@ -236,4 +216,21 @@ export function Landing({ slides, renderedAt, destinations, explore, footerLinks
       <div className={cx(s.toast, toast && s.show)} role="status" aria-live="polite">{toast}</div>
     </div>
   );
+}
+
+/** The asset in the crest banner: an image (optionally linked) or custom HTML in an isolated frame. */
+function HeaderAssetView({ asset }: { asset: HeaderAsset }) {
+  if (asset.mode === "html") {
+    return (
+      <iframe className={s["header-asset-frame"]} style={{ height: asset.height }} title={asset.alt || "Header artwork"}
+        sandbox="allow-scripts" referrerPolicy="no-referrer" loading="lazy"
+        srcDoc={`<!doctype html><meta charset="utf-8"><style>html,body{margin:0;background:transparent;overflow:hidden}</style>${asset.html}`} />
+    );
+  }
+  // eslint-disable-next-line @next/next/no-img-element -- the image can come from any https address
+  const img = <img src={asset.image} alt={asset.alt} style={{ height: asset.height }} className={s["header-asset-img"]} />;
+  if (!asset.href) return <div className={s["header-asset"]}>{img}</div>;
+  return /^https?:/.test(asset.href)
+    ? <a href={asset.href} target="_blank" rel="noopener noreferrer" className={s["header-asset"]}>{img}</a>
+    : <Link href={asset.href} className={s["header-asset"]}>{img}</Link>;
 }

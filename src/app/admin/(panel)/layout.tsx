@@ -3,7 +3,7 @@ import { logout } from "../actions";
 import { AdminNav, type NavKey } from "@/components/admin/client";
 import { requireUser } from "@/lib/auth/session";
 import { db, usingPostgres } from "@/lib/db";
-import { can, canEditBanners, canManageMenu, canView, financeAccess, roleLabel, type Permission, canSubmitVideos } from "@/lib/permissions";
+import { can, canEditBanners, canEditModules, canManageMenu, canView, financeAccess, roleLabel, type Permission, canSubmitVideos } from "@/lib/permissions";
 import { phaseOf } from "@/lib/polls";
 import { usingCloudStorage } from "@/lib/storage";
 import { canApprovePublic, canModeratePlus, canVerifyPlusPost } from "@/lib/plus/access";
@@ -19,6 +19,9 @@ const NAV: { key: NavKey; label: string; href: string; perm: Permission }[] = [
   { key: "people", label: "Our Team", href: "/admin/people", perm: "people.manage" },
   { key: "birthdays", label: "Birthdays", href: "/admin/birthdays", perm: "people.manage" },
   { key: "landing", label: "Home Page", href: "/admin/landing", perm: "landing.manage" },
+  { key: "frame", label: "FRAME", href: "/admin/modules/frame", perm: "dashboard.view" }, // President, L1, or people allowed
+  { key: "tatwa", label: "TATWA", href: "/admin/modules/tatwa", perm: "dashboard.view" },
+  { key: "eventsPage", label: "Events Page", href: "/admin/modules/events", perm: "dashboard.view" },
   { key: "heroes", label: "Page Banners", href: "/admin/page-images", perm: "dashboard.view" }, // President, L1, or people allowed
   { key: "partners", label: "Partners", href: "/admin/partners", perm: "partners.manage" },
   { key: "videos", label: "Videos", href: "/admin/videos", perm: "dashboard.view" }, // President, or members the President allowed
@@ -72,7 +75,7 @@ async function Shell({ children }: { children: React.ReactNode }) {
   const showPlus = canModeratePlus(user) || sys;
   const showApprovals = canApprovePublic(user) || sys;
   const showVideos = canView(user.role, "videos.manage") || canSubmitVideos(user);
-  const items = NAV.filter((n) => canView(user.role, n.perm) && (n.key !== "finance" || financeAccess(user) !== "none") && (n.key !== "videos" || showVideos) && (!["menu", "translations"].includes(n.key) || canManageMenu(user) || user.role === "sysadmin") && (n.key !== "heroes" || canEditBanners(user) || user.role === "sysadmin") && (n.key !== "plus" || showPlus) && (n.key !== "approvals" || showApprovals)).map(({ key, label, href }) => ({ key, label, href, badge: badges[key] }));
+  const items = NAV.filter((n) => canView(user.role, n.perm) && (n.key !== "finance" || financeAccess(user) !== "none") && (n.key !== "videos" || showVideos) && (!["menu", "translations"].includes(n.key) || canManageMenu(user) || user.role === "sysadmin") && (n.key !== "heroes" || canEditBanners(user) || user.role === "sysadmin") && (!["frame", "tatwa", "eventsPage"].includes(n.key) || canEditModules(user) || user.role === "sysadmin") && (n.key !== "plus" || showPlus) && (n.key !== "approvals" || showApprovals)).map(({ key, label, href }) => ({ key, label, href, badge: badges[key] }));
 
   return (
     <div className="lg:flex">
