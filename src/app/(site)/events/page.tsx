@@ -1,75 +1,72 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
-import { getUpcomingEvents } from "@/lib/data";
-import { site } from "@/lib/site";
+import { EventsCoverflow, type StageEvent } from "@/components/site/EventsCoverflow";
 import { GridSkeleton, MembersOnlyGrid } from "@/components/site/posts";
-import { EmptyState, PageHero, PostCard, SectionHeading } from "@/components/site/ui";
-import { pageMetadata } from "@/lib/seo";
 import { PageFeatures } from "@/components/site/PageFeatures";
+import { PostCard, SectionHeading } from "@/components/site/ui";
+import { getModule, getUpcomingEvents } from "@/lib/data";
+import { limited, visibleSections, type ModuleSection } from "@/lib/modules";
+import { getLivePlusPosts, isVerifiedPlus } from "@/lib/plus/posts";
+import { pageMetadata } from "@/lib/seo";
+import { POST_TYPE_PATH } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
-  title: "Live Events",
-  description:
-    "Community conversations, learning sessions, public programmes and activities connected with PAHAD.",
+  title: "Events",
+  description: "Community conversations, learning sessions, public programmes and activities connected with PAHAD.",
   path: "/events",
 });
 
-async function EventLists() {
-  const { today: happening, upcoming: all, past } = await getUpcomingEvents();
-  const upcoming = all.filter((e) => !happening.includes(e));
-  return (
-    <>
-      {happening.length > 0 && (
-        <div className="mb-16">
-          <SectionHeading eyebrow="● Happening today" title="Live today" />
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">{happening.map((e) => <PostCard key={e.id} post={e} />)}</div>
-        </div>
-      )}
-      <SectionHeading eyebrow="Upcoming" title="Upcoming events" />
-      <div className="mt-8">
-        {upcoming.length ? (
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">{upcoming.map((e) => <PostCard key={e.id} post={e} />)}</div>
-        ) : (
-          <EmptyState title="No upcoming events announced yet">
-            Event details are published once dates, venues and organisers are confirmed.{" "}
-            <a href={site.whatsappChannel} target="_blank" rel="noopener noreferrer" className="font-semibold text-teal underline">Follow the WhatsApp channel</a> to hear first.
-          </EmptyState>
-        )}
-      </div>
-      {past.length > 0 && (
-        <div className="mt-16">
-          <SectionHeading eyebrow="Archive" title="Past events" />
-          <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">{past.map((e) => <PostCard key={e.id} post={e} />)}</div>
-        </div>
-      )}
-    </>
-  );
+const timeIst = (iso: string) => (iso.includes("T") ? new Date(iso).toLocaleTimeString("en-IN", { timeZone: "Asia/Kolkata", hour: "numeric", minute: "2-digit" }) : "");
+
+/** The standalone Events page: a 3D event carousel, then past events and more. Arranged in Admin → Events Page. */
+async function EventSections() {
+  const [config, { today, upcoming, past }] = await Promise.all([getModule("events"), getUpcomingEvents()]);
+  const sections = visibleSections(config);
+  const withCommunity = sections.some((s) => s.key === "community");
+  const plus = withCommunity ? (await getLivePlusPosts()).filter((p) => p.hub === "events" && isVerifiedPlus(p)) : [];
+
+  const stage: StageEvent[] = [
+    ...[...today, ...upcoming.filter((e) => !today.includes(e))].map((e): StageEvent => ({
+      id: e.id, title: e.title, section: "pahad", category: e.category, location: e.location, date: e.event_date, time: "",
+      summary: e.excerpt, image: e.cover, href: `${POST_TYPE_PATH.event}/${e.slug}`, fee: "",
+    })),
+    ...plus.map((p): StageEvent => ({
+      id: `plus-${p.id}`, title: p.title, section: "community", category: p.kind || "Community", location: p.locality || p.region, date: p.starts_at.slice(0, 10),
+      time: timeIst(p.starts_at), summary: p.summary, image: p.image, href: `/plus/${p.id}`, fee: p.price > 0 ? `₹${p.price}` : "Free",
+    })),
+  ].sort((a, b) => a.date.localeCompare(b.date));
+
+  const render = (s: ModuleSection) => {
+    switch (s.key) {
+      case "stage":
+        return <EventsCoverflow key={s.key} events={stage} eyebrow={s.eyebrow} title={s.title} />;
+      case "members":
+        return <Suspense key={s.key} fallback={null}><div className="container-page pt-12"><MembersOnlyGrid type="event" /></div></Suspense>;
+      case "featured":
+        return <div key={s.key} className="mt-12"><PageFeatures page="events" /></div>;
+      case "past":
+        return past.length ? (
+          <section key={s.key} className="container-page pt-16">
+            <SectionHeading eyebrow={s.eyebrow} title={s.title} />
+            <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">{limited(past, s).map((e) => <PostCard key={e.id} post={e} />)}</div>
+          </section>
+        ) : null;
+      case "note":
+        return <div key={s.key} className="container-page pt-12"><p className="rounded-2xl bg-sand p-5 text-sm text-muted">{s.title}</p></div>;
+      default:
+        return null;
+    }
+  };
+  return <>{sections.map(render)}</>;
 }
 
 export default function EventsPage() {
   return (
-    <>
-      <PageHero
-        eyebrow="Live events"
-        title="Meet, learn and take part."
-        intro="A shared calendar for community conversations, learning sessions, workshops and public programmes connected with PAHAD."
-        page="events"
-      >
-        <Link href="/get-involved" className="btn btn-accent">Propose an event</Link>
-      </PageHero>
-      <section className="container-page py-16">
-        <Suspense fallback={<GridSkeleton />}>
-          <EventLists />
-        </Suspense>
-        <Suspense fallback={null}>
-          <MembersOnlyGrid type="event" />
-        </Suspense>
-        <p className="mt-10 rounded-2xl bg-sand p-5 text-sm text-muted">
-          Check each event announcement for eligibility, venue, timing and registration instructions. Please do not rely on unconfirmed event information.
-        </p>
-      </section>
-      <PageFeatures page="events" />
-    </>
+    <div className="pb-16">
+      <h1 className="sr-only">Events</h1>
+      <Suspense fallback={<div className="container-page py-16"><GridSkeleton /></div>}>
+        <EventSections />
+      </Suspense>
+    </div>
   );
 }

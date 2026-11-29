@@ -12,7 +12,8 @@ import type { CustomPage, CustomPageFormat, FeaturedKind, PagePlacementKey, Poll
 import { POST_TYPE_LABEL, POST_TYPE_PATH } from "./utils";
 import { youTubeThumb, youTubeWatchUrl } from "./youtube";
 import { customPagePath } from "./menu";
-import { EXPLORE_SETTING, FOOTER_SETTING, parseExplore, parseFooter, parseSlides, parseSpaces, SLIDES_SETTING, SPACES_SETTING, type ExploreText, type FooterLink, type LandingSlide, type LandingSpace } from "./landing";
+import { moduleSetting, parseModule, type ModuleConfig, type ModuleKey } from "./modules";
+import { ASSET_SETTING, DIRECTORATES_SETTING, EXPLORE_SETTING, FOOTER_SETTING, parseAsset, parseDirectorates, parseExplore, parseFooter, parseSlides, SLIDES_SETTING, type Directorate, type ExploreText, type FooterLink, type HeaderAsset, type LandingSlide } from "./landing";
 
 /** settings row: "off" turns the whole Featured section off; anything else is on. */
 export const FEATURED_SWITCH = "featured:enabled";
@@ -327,10 +328,18 @@ export async function getLanguageSwitchOn(): Promise<boolean> {
 }
 
 /** Home page content from Admin → Home Page. `slides` is null until the President saves the first slide. */
-export async function getLandingConfig(): Promise<{ slides: LandingSlide[] | null; spaces: LandingSpace[]; explore: ExploreText; footer: FooterLink[]; at: number }> {
+export async function getLandingConfig(): Promise<{ slides: LandingSlide[] | null; directorates: Directorate[]; explore: ExploreText; footer: FooterLink[]; asset: HeaderAsset; at: number }> {
   "use cache";
   cacheLife("hours");
   cacheTag("settings");
-  const [slides, spaces, explore, footer] = await Promise.all([SLIDES_SETTING, SPACES_SETTING, EXPLORE_SETTING, FOOTER_SETTING].map((id) => db.get("settings", id)));
-  return { slides: parseSlides(slides?.value), spaces: parseSpaces(spaces?.value), explore: parseExplore(explore?.value), footer: parseFooter(footer?.value), at: Date.now() };
+  const [slides, directorates, explore, footer, asset] = await Promise.all([SLIDES_SETTING, DIRECTORATES_SETTING, EXPLORE_SETTING, FOOTER_SETTING, ASSET_SETTING].map((id) => db.get("settings", id)));
+  return { slides: parseSlides(slides?.value), directorates: parseDirectorates(directorates?.value), explore: parseExplore(explore?.value), footer: parseFooter(footer?.value), asset: parseAsset(asset?.value), at: Date.now() };
+}
+
+/** Section order and wording for the FRAME, TATWA and Events pages (Admin → FRAME / TATWA / Events). */
+export async function getModule(key: ModuleKey): Promise<ModuleConfig> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("settings");
+  return parseModule(key, (await db.get("settings", moduleSetting(key)))?.value);
 }

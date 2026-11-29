@@ -10,6 +10,7 @@ import { can, canSubmitVideos as canSubmit } from "@/lib/permissions";
 import { customPageIdFromPlacement, pageList, pagesFromForm } from "@/lib/placements";
 import type { Featured, FeaturedKind, PublicUser, Video } from "@/lib/types";
 import { parseYouTubeId } from "@/lib/youtube";
+import { FRAME_CATEGORIES, FRAME_CONTRIBUTORS, pick } from "@/lib/frame";
 
 /** Every check below runs on the server; hidden buttons are only a convenience. */
 const canSubmitVideos = (u: PublicUser) => canSubmit(u);
@@ -29,7 +30,24 @@ function videoFields(fd: FormData) {
   if (!youtube_id) throw new Error("Please paste a YouTube link (youtube.com or youtu.be) or a YouTube embed code. Video files can't be uploaded.");
   const title = str(fd, "title", 160);
   if (title.length < 3) throw new Error("Please add a title.");
-  return { youtube_id, title, description: str(fd, "description", 600) };
+  return {
+    youtube_id, title, description: str(fd, "description", 600),
+    // FRAME details
+    category: pick(str(fd, "category", 40), FRAME_CATEGORIES),
+    contributor: pick(str(fd, "contributor", 40), FRAME_CONTRIBUTORS),
+    credit: str(fd, "credit", 120),
+    duration: str(fd, "duration", 20),
+    year: /^\d{4}$/.test(str(fd, "year", 4)) ? str(fd, "year", 4) : "",
+  };
+}
+
+/** FRAME poster: an upload, a link (Google Drive works), the current one, or none (YouTube's own thumbnail is used). */
+async function posterFrom(fd: FormData, current = "") {
+  const uploaded = await fileFrom(fd, "poster_file", "images");
+  if (uploaded) return uploaded;
+  const link = safeUrl(str(fd, "poster_link", 600));
+  if (link) return toImageUrl(link, 1600);
+  return fd.get("poster_clear") === "on" ? "" : current;
 }
 
 async function presidents() {
@@ -43,7 +61,7 @@ export async function submitVideo(_prev: ActionState, fd: FormData): Promise<Act
     if (!canSubmitVideos(user)) throw new Error("You don't have permission to submit YouTube videos. Only the President can grant it.");
     const fields = videoFields(fd);
     const row: Video = {
-      id: newId(), ...fields, pages: "", status: "pending", visible: true, sort: 10,
+      id: newId(), ...fields, poster: await posterFrom(fd), featured: false, pages: "", status: "pending", visible: true, sort: 10,
       submitted_by: user.id, submitted_by_name: user.name, reviewed_by_name: "", review_note: "", created_at: now(), updated_at: now(),
     };
     await db.insert("videos", row);
@@ -74,6 +92,8 @@ export async function saveVideo(_prev: ActionState, fd: FormData): Promise<Actio
     const pages = fd.get("also_other") === "on" ? await pagePlacementsFromForm(fd) : "";
     const data = {
       ...videoFields(fd),
+      poster: await posterFrom(fd, existing?.poster ?? ""),
+      featured: fd.get("featured") === "on",
       // Approved + ON videos always show on the films page; other pages only when "Also show on other pages" is ticked.
       pages,
       visible: fd.get("visible") === "on",

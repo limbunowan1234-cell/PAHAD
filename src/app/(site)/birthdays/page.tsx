@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { Cake } from "lucide-react";
 import { EmptyState, PageHero } from "@/components/site/ui";
 import { birthdayGroups, birthdayLabel } from "@/lib/birthdays";
 import { getBirthdays } from "@/lib/data";
@@ -24,8 +25,8 @@ function Person({ b, big }: { b: Birthday & { inDays: number }; big?: boolean })
       <span className={big ? "mt-4 block" : "block"}>
         <span className={`block font-medium text-teal ${big ? "text-2xl" : "text-lg"}`}>{b.name}</span>
         {b.role && <span className="block text-sm text-muted">{b.role}</span>}
-        <span className="mt-1 block text-sm font-semibold text-coral-700">
-          🎂 {big ? "Today" : b.inDays === 1 ? `Tomorrow · ${birthdayLabel(b)}` : birthdayLabel(b)}
+        <span className={`mt-1 flex items-center gap-1.5 text-sm font-semibold text-coral-700 ${big ? "justify-center" : ""}`}>
+          <Cake className="h-4 w-4" aria-hidden /> {big ? "Today" : b.inDays === 1 ? `Tomorrow · ${birthdayLabel(b)}` : birthdayLabel(b)}
         </span>
         {big && b.note && <span className="mt-3 block text-muted">{b.note}</span>}
       </span>
@@ -44,7 +45,7 @@ async function BirthdayList() {
     <div className="space-y-14">
       {today.length > 0 && (
         <section aria-labelledby="bd-today">
-          <h2 id="bd-today" className="text-3xl font-medium text-teal">🎉 Happy birthday!</h2>
+          <h2 id="bd-today" className="text-3xl font-medium text-teal">Happy birthday!</h2>
           <p className="mt-2 text-muted">Celebrating today. Wishing you joy, health and many happy returns from all of us at PAHAD.</p>
           <ul className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">{today.map((b) => <Person key={b.id} b={b} big />)}</ul>
         </section>

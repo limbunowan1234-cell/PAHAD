@@ -34,7 +34,7 @@ async function Explorer() {
     label: `${c.spotlight ? "Featured" : PLUS_HUBS[c.hub].label} • ${c.region}`,
   }));
   const film = [...videos].sort((a, b) => a.sort - b.sort || b.created_at.localeCompare(a.created_at))[0];
-  if (spotlights.length < 3 && film) spotlights.push({ youtubeId: film.youtube_id, title: film.title, text: film.description, href: `/films#film-${film.id}`, external: true, executive: false, label: "PAHAD film", by: "PAHAD" });
+  if (spotlights.length < 3 && film) spotlights.push({ youtubeId: film.youtube_id, title: film.title, text: film.description, href: `/frame#film-${film.id}`, external: true, executive: false, label: "PAHAD film", by: "PAHAD" });
   // Creators & guilds: accounts with the most support on live posts (business and organisation accounts first).
   const score = new Map<string, number>(), hubOf = new Map<string, string>();
   for (const c of cards) if (c.source === "user" && c.authorId && c.authorId !== viewer?.id) { score.set(c.authorId, (score.get(c.authorId) ?? 0) + 1 + c.supports + c.likes); if (!hubOf.has(c.authorId)) hubOf.set(c.authorId, PLUS_HUBS[c.hub].label); }

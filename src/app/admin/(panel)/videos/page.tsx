@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth/session";
 import { getFilmsPage } from "@/lib/data";
 import { db } from "@/lib/db";
 import { FILMS_DEFAULTS, FILMS_PATH } from "@/lib/films";
+import { FRAME_CATEGORIES, FRAME_CONTRIBUTORS } from "@/lib/frame";
 import { can, canView, canSubmitVideos } from "@/lib/permissions";
 import { pageLabel, pageList } from "@/lib/placements";
 import type { CustomPage, Video, VideoStatus } from "@/lib/types";
@@ -30,6 +31,31 @@ function LinkFields({ v }: { v?: Video }) {
       </Field>
       <Field label="Title *" className="sm:col-span-2"><input name="title" required maxLength={160} defaultValue={v?.title} className="field" /></Field>
       <Field label="Description" className="sm:col-span-2"><textarea name="description" rows={2} maxLength={600} defaultValue={v?.description} className="field" /></Field>
+      <p className="label sm:col-span-2 mt-2">FRAME details</p>
+      <Field label="Category" hint="Decides which FRAME row it appears in.">
+        <select name="category" defaultValue={v?.category ?? ""} className="field">
+          <option value="">Not set</option>
+          {FRAME_CATEGORIES.map((c) => <option key={c} value={c}>{c}</option>)}
+        </select>
+      </Field>
+      <Field label="Made by" hint="Used by the contributor filter.">
+        <select name="contributor" defaultValue={v?.contributor ?? ""} className="field">
+          <option value="">Not set</option>
+          {FRAME_CONTRIBUTORS.map((c) => <option key={c} value={c}>{c === "FRAME" ? "FRAME (PAHAD original)" : c}</option>)}
+        </select>
+      </Field>
+      <Field label="Credit line" hint="e.g. Darjeeling Slam Poetry Collective"><input name="credit" maxLength={120} defaultValue={v?.credit} className="field" /></Field>
+      <Field label="Length" hint="e.g. 18m, 4m 32s, 6 Episodes"><input name="duration" maxLength={20} defaultValue={v?.duration} className="field" /></Field>
+      <Field label="Year"><input name="year" inputMode="numeric" maxLength={4} defaultValue={v?.year} className="field" placeholder="2026" /></Field>
+      <div className="space-y-2 rounded-xl border border-line p-3 sm:col-span-2">
+        <p className="label">Poster (optional)</p>
+        {v?.poster && <p className="truncate text-xs text-muted">Now: {v.poster}</p>}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field label="Upload" hint="A wide still (16:9) works best. Empty = YouTube's thumbnail."><input type="file" name="poster_file" accept="image/jpeg,image/png,image/webp" className="block w-full text-sm" /></Field>
+          <Field label="…or a link"><input name="poster_link" type="url" className="field" placeholder="https://… or a Google Drive link" /></Field>
+        </div>
+        {v?.poster && <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="poster_clear" /> Remove the poster</label>}
+      </div>
     </>
   );
 }
@@ -43,6 +69,9 @@ function ManageFields({ v, filmsTitle, customPages }: { v?: Video; filmsTitle: s
       <Field label="Display order" hint="Lower numbers show first."><input name="sort" type="number" defaultValue={v?.sort ?? 10} className="field" /></Field>
       <label className="flex items-center gap-2 self-end pb-3 text-sm">
         <input type="checkbox" name="visible" defaultChecked={v ? v.visible : true} className="h-4 w-4 accent-teal" /> ON: show on the website
+      </label>
+      <label className="flex items-center gap-2 text-sm sm:col-span-2">
+        <input type="checkbox" name="featured" defaultChecked={v?.featured} className="h-4 w-4 accent-teal" /> Feature in the FRAME hero and showcase
       </label>
     </div>
   );

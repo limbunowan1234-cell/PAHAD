@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen, HandHeart, Handshake, Lightbulb, MessageCircle } from "lucide-react";
+import { ArrowRight, BookOpen, HandHeart, Handshake, Lightbulb, MessageCircle } from "lucide-react";
 import { waysToHelp } from "@/lib/content";
 import { site } from "@/lib/site";
 import { InquiryForm } from "@/components/site/forms";
@@ -49,7 +49,7 @@ export default function GetInvolvedPage() {
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           <Link href="/membership" className="rounded-[var(--radius-card)] bg-teal p-8 text-white hover:bg-teal-900">
             <p className="text-xs font-bold uppercase tracking-[0.16em] text-cream">Membership</p>
-            <p className="mt-2 font-display text-2xl">Become part of the community →</p>
+            <p className="mt-2 flex items-center gap-2 font-display text-2xl">Become part of the community <ArrowRight className="h-5 w-5" aria-hidden /></p>
             <p className="mt-2 text-white/85">Apply online. Applications are verified under PAHAD’s membership rules.</p>
           </Link>
           <a href={site.whatsapp} target="_blank" rel="noopener noreferrer" className="rounded-[var(--radius-card)] bg-cream p-8 text-teal hover:bg-peach">
