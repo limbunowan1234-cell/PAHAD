@@ -9,10 +9,11 @@ import { ScopePicker } from "@/components/admin/ScopePicker";
 import { Badge, Card, Field, Notice, PageHeader } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { can, FINANCE_ACCESS, FINANCE_APPROVERS, financeAccess, roleInfo, ROLES, roleTitle, type Permission, type Structure } from "@/lib/permissions";
+import { can, FINANCE_ACCESS, FINANCE_APPROVERS, financeAccess, ROLE_GROUP_LABEL, roleGroup, roleInfo, ROLES, roleTitle, type Permission, type Structure } from "@/lib/permissions";
 import { loadStructure } from "@/lib/structure";
 import type { Role } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
+import { ACTION_LABEL, ACTION_SHORT, ACTIONS, level, MODULES } from "@/lib/permission-grid";
 
 export const metadata = { title: "Admin Team" };
 
@@ -38,6 +39,9 @@ const MATRIX: [string, Permission, Partial<Record<Role, "own">>?][] = [
   ["Create admins and change roles", "team.manage"],
   ["Grant or change finance access", "finance.access.manage"],
 ];
+
+/** Columns grouped: organisational roles, then the website role, then associates. */
+const GROUPED = [...ROLES].sort((a, b) => ["organisational", "website", "associate"].indexOf(roleGroup(a.id)) - ["organisational", "website", "associate"].indexOf(roleGroup(b.id)));
 
 const FIN_SHORT = { approve: "Approve", view: "View", record: "Record", none: "—" } as const;
 
@@ -75,12 +79,56 @@ export default async function TeamPage() {
       <PageHeader title="Admin Team" description="Who can sign in to manage PAHAD, and what each level can do. The level decides access; the title is only a label." />
       <datalist id="designations">{designations.map((d) => <option key={d} value={d} />)}</datalist>
 
-      <Card title="Access levels (LA – L6 + SYS)" className="mb-8 overflow-x-auto">
+      <Card title="Permission grid: View · Create · Edit · Publish · Approve · Manage · Delete" className="mb-8 overflow-x-auto">
+        <p className="mb-3 text-xs text-muted">
+          What each role can do in each module, worked out from the same rules the server enforces.
+          {" "}{ACTIONS.map((x) => `${ACTION_SHORT[x]} = ${ACTION_LABEL[x]}`).join(", ")}. <span className="font-semibold text-coral-700">Orange</span> = own items or own unit only.
+        </p>
         <table className="w-full min-w-[1250px] text-sm">
           <thead>
+            <tr className="text-xs">
+              <th />
+              {(["organisational", "website", "associate"] as const).map((g) => {
+                const span = GROUPED.filter((r) => roleGroup(r.id) === g).length;
+                return span ? <th key={g} colSpan={span} className="border-b-2 border-teal px-1 pb-1 text-center font-bold uppercase tracking-wider text-teal">{ROLE_GROUP_LABEL[g]}</th> : null;
+              })}
+            </tr>
+            <tr className="text-left align-bottom text-xs text-muted">
+              <th className="pb-3 uppercase tracking-wider">Module</th>
+              {GROUPED.map((r) => <th key={r.id} className="px-1 pb-3 text-center font-semibold">{r.code}</th>)}
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-line">
+            {MODULES.map((m) => (
+              <tr key={m.key}>
+                <td className="py-2 pr-3 text-ink">{m.label}</td>
+                {GROUPED.map((r) => {
+                  const cells = ACTIONS.map((x) => [x, r.id === "sysadmin" && x === "view" && m.rules.view ? "yes" : level(m.rules[x], r.id)] as const).filter(([, l]) => l);
+                  return (
+                    <td key={r.id} className="px-1 py-2 text-center font-mono text-[11px] leading-tight">
+                      {cells.length ? cells.map(([x, l]) => <span key={x} title={`${ACTION_LABEL[x]}${l === "own" ? " (own only)" : ""}`} className={l === "own" ? "font-bold text-coral-700" : "font-bold text-teal"}>{ACTION_SHORT[x]}</span>) : <span className="text-line">—</span>}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Card>
+
+      <Card title="Access levels: organisational, website and associate roles" className="mb-8 overflow-x-auto">
+        <table className="w-full min-w-[1250px] text-sm">
+          <thead>
+            <tr className="text-xs">
+              <th />
+              {(["organisational", "website", "associate"] as const).map((g) => {
+                const span = ROLES.filter((r) => roleGroup(r.id) === g).length;
+                return span ? <th key={g} colSpan={span} className="border-b-2 border-teal px-1 pb-1 text-center font-bold uppercase tracking-wider text-teal">{ROLE_GROUP_LABEL[g]}</th> : null;
+              })}
+            </tr>
             <tr className="text-left align-bottom text-xs text-muted">
               <th className="pb-3 uppercase tracking-wider">Permission</th>
-              {ROLES.map((r) => (
+              {GROUPED.map((r) => (
                 <th key={r.id} className="px-1 pb-3 text-center font-semibold">
                   {r.code}
                   <span className="block font-normal">{r.label}</span>
@@ -92,7 +140,7 @@ export default async function TeamPage() {
             {MATRIX.map(([label, perm, scoped]) => (
               <tr key={perm}>
                 <td className="py-2 pr-3 text-ink">{label}</td>
-                {ROLES.map((r) => (
+                {GROUPED.map((r) => (
                   <td key={r.id} className="py-2 text-center">
                     {!can(r.id, perm) ? <span className="text-line">—</span> : scoped?.[r.id] ? <span className="text-xs font-semibold text-coral-700">Own</span> : <span className="font-bold text-teal">✓</span>}
                   </td>
@@ -101,17 +149,22 @@ export default async function TeamPage() {
             ))}
             <tr>
               <td className="py-2 pr-3 text-ink">Finance (default)</td>
-              {ROLES.map((r) => <td key={r.id} className="py-2 text-center text-xs text-muted">{FIN_SHORT[financeAccess({ role: r.id, finance: "" })]}</td>)}
+              {GROUPED.map((r) => <td key={r.id} className="py-2 text-center text-xs text-muted">{FIN_SHORT[financeAccess({ role: r.id, finance: "" })]}</td>)}
             </tr>
             <tr>
               <td className="py-2 pr-3 text-ink">Seats</td>
-              {ROLES.map((r) => <td key={r.id} className="py-2 text-center text-xs text-muted">{r.seats ? (r.seats === 1 ? "1" : `max ${r.seats}`) : "open"}</td>)}
+              {GROUPED.map((r) => <td key={r.id} className="py-2 text-center text-xs text-muted">{r.seats ? (r.seats === 1 ? "1" : `max ${r.seats}`) : "open"}</td>)}
             </tr>
           </tbody>
         </table>
         <p className="mt-3 text-xs text-muted">
           LA Founder-Owner is held together with L1 A President on one account and cannot be removed. SYS Website Administrator is part of the Executive Body: it can see everything (finance and voting included) and vote in polls it is eligible for, but approves and changes nothing; all decisions are made by the President.
           Geographical tags (G1 District → G4 GP / Ward) limit what scoped leaders see.
+        </p>
+        <p className="mt-2 text-xs text-muted">
+          <strong className="text-ink">Three kinds of role.</strong> <strong>Organisational</strong> roles (L1–L6) run PAHAD. The <strong>website</strong> role (SYS) builds and maintains the site.
+          <strong> Associates</strong> contribute content: C1A Creators for FRAME, C1B Contributors for TATWA, H1 Honorary Members as advisers. <strong>App</strong> accounts are separate again:
+          anyone signs up in the PAHAD+ app, and the PAHAD+ verifier and approver switches below are given per person (see Admin → PAHAD+).
         </p>
       </Card>
 
@@ -150,7 +203,7 @@ export default async function TeamPage() {
                     {!u.active && <Badge tone="red">Deactivated</Badge>}
                     {fin !== "none" && <Badge>Finance: {fin}</Badge>}
                     {(u.can_submit_videos || u.role === "creator") && !can(u.role, "videos.manage") && <Badge tone="green">YouTube submission: ON</Badge>}
-                    {(u.role === "creator" || u.role === "honorary") && <Badge>No voting rights</Badge>}
+                    {(u.role === "creator" || u.role === "contributor" || u.role === "honorary") && <Badge>No voting rights</Badge>}
                     {u.can_verify_plus && u.role !== "super_admin" && <Badge tone="green">PAHAD+ verifier{u.plus_region ? `: ${u.plus_region}` : ""}</Badge>}
                     {u.can_approve_public && u.role !== "super_admin" && <Badge tone="green">Approves public / PAHAD+</Badge>}
                     {u.can_flagproof_plus && u.role !== "super_admin" && <Badge tone="green">PAHAD+ Flag-Proof</Badge>}

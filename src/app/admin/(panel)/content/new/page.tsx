@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { PostEditor } from "@/components/admin/PostEditor";
 import { PageHeader } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth/session";
-import { can, canPublish, canSubmitVideos } from "@/lib/permissions";
+import { allowedPostTypes, can, canPublish, canSubmitVideos } from "@/lib/permissions";
 import { loadStructure, pickableUnits } from "@/lib/structure";
 
 export const metadata = { title: "New content" };
@@ -20,6 +20,7 @@ export default async function NewContentPage() {
         units={pickableUnits(s, user)}
         // Videos live in their own module; offer it here to the President and members allowed to submit.
         videoHref={canSubmitVideos(user) ? "/admin/videos?new=1" : undefined}
+        allowedTypes={allowedPostTypes(user.role)}
       />
     </>
   );

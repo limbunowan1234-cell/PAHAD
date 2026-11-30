@@ -1,4 +1,4 @@
-import type { Post, PublicUser, Role, Unit, UnitKind } from "./types";
+import type { Post, PostType, PublicUser, Role, Unit, UnitKind } from "./types";
 
 /**
  * PAHAD access model, per the Admin Panel Master Instruction Chart (17 Nov 2026).
@@ -9,8 +9,14 @@ import type { Post, PublicUser, Role, Unit, UnitKind } from "./types";
  * marked as permanent owner. The access level decides what someone can do;
  * the title is only a label.
  */
+/** Organisational roles run PAHAD; the website role builds the site; associates contribute content. App (PAHAD+) accounts are separate. */
+export type RoleGroup = "organisational" | "website" | "associate";
+export const ROLE_GROUP_LABEL: Record<RoleGroup, string> = { organisational: "Organisational", website: "Website", associate: "Associates (content)" };
+
 export type RoleInfo = {
   id: Role; code: string; label: string; tier: string; level: number;
+  /** Which kind of role this is (shown separately in Admin Team). */
+  group?: RoleGroup;
   /** Seats: how many active accounts may hold the role (undefined = open). */
   seats?: number;
   /** Which structure unit the role is scoped to, if any. */
@@ -43,11 +49,13 @@ export const ROLES: RoleInfo[] = [
     summary: "Projects within their Programme: add, edit, archive and mark complete." },
   { id: "editor", code: "L6", label: "Member of General Assembly", tier: "General Assembly", level: 6,
     summary: "Uploads content for review and adds members." },
-  { id: "creator", code: "C1", label: "Creator", tier: "Associates", level: 7,
-    summary: "An artist (music, film, photography, any art form). Submits videos and media to PAHAD; the President approves what is published. No voting rights." },
-  { id: "honorary", code: "H1", label: "Honorary Member", tier: "Associates", level: 7,
+  { id: "creator", code: "C1A", label: "Creator (FRAME)", tier: "Associates", level: 7, group: "associate",
+    summary: "Makes content for FRAME: films, music videos, documentaries, short movies, comedy, slam poetry, music and photographs. Submits videos and photos; the President approves what is published. No voting rights." },
+  { id: "contributor", code: "C1B", label: "Contributor (TATWA)", tier: "Associates", level: 7, group: "associate",
+    summary: "Writes for TATWA: articles, poems, books, stories and research papers. Submits writing for review; nothing is published without approval. No voting rights." },
+  { id: "honorary", code: "H1", label: "Honorary Member", tier: "Associates", level: 7, group: "associate",
     summary: "Respected for a speciality in any field, or holds a senior position in another organisation or business. Advises and trains members and admins; advice is non-binding. No voting rights." },
-  { id: "sysadmin", code: "SYS", label: "Website Administrator", tier: "Executive Body", level: 9,
+  { id: "sysadmin", code: "SYS", label: "Website Administrator", tier: "Executive Body", level: 9, group: "website",
     summary: "Builds and maintains the website. Part of the Executive Body: sees every part of the panel, including finance and voting, and votes in polls it is eligible for, but cannot approve, publish or change anything (except page banner photos and reviewing news submissions for Khabar Darjeeling). All decisions are made by the President." },
 ];
 
@@ -65,16 +73,17 @@ const PC: Role = "project_coordinator";
 const E: Role = "editor";
 const SYS: Role = "sysadmin";
 const CR: Role = "creator";
+const CB: Role = "contributor";
 const HN: Role = "honorary";
 const EXEC = [P, GS, JS, TR, GB, C, ES, RO, MD, DH, PC, E]; // everyone with organisational duties
 /** C1 Creator and H1 Honorary Member: associates with a dashboard account but no organisational duties and no vote. */
-export const NON_VOTING: readonly Role[] = [CR, HN];
+export const NON_VOTING: readonly Role[] = [CR, CB, HN];
 
 export const PERMISSIONS = {
-  "dashboard.view": [...EXEC, SYS, CR, HN],
+  "dashboard.view": [...EXEC, SYS, CR, CB, HN],
 
   "content.view": [...EXEC, SYS], // SYS: read-only
-  "content.create": [...EXEC, HN], // L6 / L1 E / H1: always "Awaiting review" (H1: advice and training notes)
+  "content.create": [...EXEC, HN, CB], // L6 / L1 E / H1 / C1B: always "Awaiting review" (H1: advice and training notes; C1B: TATWA writing only)
   "content.publish": [P, GS, JS, C], // publish / approve anyone's content
   "content.publish_own": [ES, RO, MD, DH, PC], // own items, or within own unit for scoped roles
   "content.edit_any": [P, GS, C],
@@ -90,7 +99,7 @@ export const PERMISSIONS = {
   "members.delete": [P, GS],
   "members.export": [P, GS, C, RO],
 
-  "tasks.view_own": [...EXEC, SYS, CR, HN], // H1 can be given advisory / training sessions
+  "tasks.view_own": [...EXEC, SYS, CR, CB, HN], // H1 can be given advisory / training sessions
   "tasks.view_all": [P, GS, C, ES, SYS],
   "tasks.assign": [P, GS, JS, C, ES, MD, DH, PC], // scoped roles: own unit
   "tasks.delete": [P, GS, C],
@@ -113,6 +122,8 @@ export const PERMISSIONS = {
   "finance.access.manage": [P], // grant, change or remove finance access
 
   "activity.view": [P, GS, C, RO, TR, MD, DH, SYS], // scoped roles: own unit
+  // Executive Command Centre (institutional overview): the Governing Body (L1) and the CED; SYS can view.
+  "command.view": [P, GS, JS, TR, GB, C],
 
   // Governing Body meetings (GBM)
   "gbm.view": [P, GS, JS, TR, GB, ES, RO, SYS], // Executive Secretary / Record Officer: coordination and archives
@@ -122,7 +133,7 @@ export const PERMISSIONS = {
 
   // Circulars and the General Assembly member portal
   "circulars.issue": [P, GS, JS],
-  "circulars.view": [...EXEC, SYS, CR, HN],
+  "circulars.view": [...EXEC, SYS, CR, CB, HN],
   "portal.invite": [P, GS], // give verified members an L6 portal account
 
   // YouTube videos and featured content: managed by the President only.
@@ -312,7 +323,8 @@ export function abilities(role: Role): string[] {
     ["finance.access.manage", "Grant or change finance access"],
   ];
   const out = list.filter(([p]) => can(role, p)).map(([, label]) => label);
-  if (role === "creator") out.unshift("Submit YouTube videos for the President's approval");
+  if (role === "creator") out.unshift("Submit videos and photos for FRAME, for the President's approval");
+  if (role === "contributor") out.unshift("Submit articles, poems, stories and research to TATWA for review");
   if (NON_VOTING.includes(role)) out.push("No voting rights");
   return out;
 }
@@ -326,3 +338,11 @@ export const UNIT_PARENT: Partial<Record<UnitKind, UnitKind>> = {
   department: "directorate", programme: "department", project: "programme", subdivision: "district", block: "subdivision", gp: "block",
 };
 export const GEO_KINDS: UnitKind[] = ["district", "subdivision", "block", "gp"];
+
+/** Group of a role (organisational unless marked). */
+export const roleGroup = (role: Role): RoleGroup => roleInfo(role).group ?? "organisational";
+
+/** Content types a role may create. C1B Contributors write for TATWA only (Article / Poem, Research / Resource). */
+export function allowedPostTypes(role: Role): PostType[] | null {
+  return role === "contributor" ? ["writing", "resource"] : null;
+}

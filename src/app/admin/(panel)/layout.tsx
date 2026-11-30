@@ -10,6 +10,7 @@ import { canApprovePublic, canModeratePlus, canVerifyPlusPost } from "@/lib/plus
 
 const NAV: { key: NavKey; label: string; href: string; perm: Permission }[] = [
   { key: "dashboard", label: "Dashboard", href: "/admin", perm: "dashboard.view" },
+  { key: "command", label: "Command Centre", href: "/admin/command", perm: "command.view" },
   { key: "notifications", label: "Notifications", href: "/admin/notifications", perm: "dashboard.view" },
   { key: "content", label: "Content", href: "/admin/content", perm: "content.view" },
   { key: "members", label: "Members", href: "/admin/members", perm: "members.view" },

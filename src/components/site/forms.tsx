@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useActionState, useState } from "react";
 import { keepValuesOnSubmit } from "@/lib/use-form-submit";
 import { CheckCircle2, Loader2 } from "lucide-react";
-import { applyForMembership, submitInquiry, type FormState } from "@/app/actions/public";
+import { applyForMembership, submitInquiry, suggestEvent, type FormState } from "@/app/actions/public";
 import { submitNews } from "@/app/actions/news";
 import { MAX_NEWS_PHOTOS, NEWS_CATEGORIES, NEWS_DISCLAIMER, NEWS_DISTRICTS } from "@/lib/news";
 import { DEFAULT_MEMBER_CATEGORY, MAX_INTEREST_CHOICES, MEMBER_CATEGORIES } from "@/lib/membership";
@@ -288,6 +288,44 @@ export function NewsForm() {
         Don’t send passwords, identity numbers or anything that could put someone at risk. See our <Link href="/privacy" className="underline">privacy notice</Link>.
       </p>
       <Submit pending={pending}>Send news</Submit>
+    </form>
+  );
+}
+
+/** Events page: anyone (V1 Visitor) can suggest an event or activity. Arrives in Admin → Messages. */
+export function EventSuggestForm() {
+  const [state, action, pending] = useActionState<FormState, FormData>(suggestEvent, null);
+  if (state?.ok) return <Success message={state.message} />;
+  return (
+    <form method="post" onSubmit={keepValuesOnSubmit(action)} className="relative space-y-5" noValidate>
+      <Honeypot />
+      {state && !state.ok && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{state.message}</p>}
+      <Field label="Event or activity" name="title" required error={err(state, "title")}>
+        <input id="title" name="title" maxLength={160} className="field" placeholder="e.g. Clean-up drive at Senchal lake" {...aria(state, "title")} />
+      </Field>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <Field label="When (if you know)" name="when">
+          <input id="when" name="when" maxLength={80} className="field" placeholder="e.g. a Saturday in December" />
+        </Field>
+        <Field label="Where" name="place">
+          <input id="place" name="place" maxLength={120} className="field" placeholder="Village, town or venue" />
+        </Field>
+      </div>
+      <Field label="What happens, and who is it for?" name="details" required error={err(state, "details")}>
+        <textarea id="details" name="details" rows={4} maxLength={3000} className="field" {...aria(state, "details")} />
+      </Field>
+      <div className="grid gap-5 sm:grid-cols-3">
+        <Field label="Your name" name="name" required error={err(state, "name")}>
+          <input id="name" name="name" autoComplete="name" className="field" {...aria(state, "name")} />
+        </Field>
+        <Field label="Email" name="email" required error={err(state, "email")}>
+          <input id="email" name="email" type="email" autoComplete="email" className="field" {...aria(state, "email")} />
+        </Field>
+        <Field label="Phone (optional)" name="phone">
+          <input id="phone" name="phone" type="tel" autoComplete="tel" className="field" />
+        </Field>
+      </div>
+      <Submit pending={pending}>Send suggestion</Submit>
     </form>
   );
 }

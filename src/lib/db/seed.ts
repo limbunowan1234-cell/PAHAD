@@ -193,6 +193,8 @@ export const DEV_ACCOUNTS: { email: string; name: string; role: User["role"]; de
   { email: "director@pahad.local", name: "Demo Managing Director", role: "directorate_head", designation: "Managing Director", directorate: "dir-media" },
   { email: "sys@pahad.local", name: "Demo Website Administrator", role: "sysadmin", designation: "Website Administrator" },
   { email: "editor@pahad.local", name: "Demo General Member", role: "editor", designation: "General Assembly member" },
+  { email: "creator@pahad.local", name: "Demo Creator", role: "creator", designation: "Filmmaker" },
+  { email: "writer@pahad.local", name: "Demo Contributor", role: "contributor", designation: "Writer" },
 ];
 export const DEV_PASSWORD = "pahad-dev-2026";
 

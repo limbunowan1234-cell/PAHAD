@@ -6,7 +6,7 @@ import { db, newId } from "@/lib/db";
 import { hashPassword, validatePasswordStrength, verifyPassword } from "@/lib/auth/password";
 import { clearSessionCookie, getCurrentUser, setSessionCookie } from "@/lib/auth/session";
 import { fileFrom, guarded, log, notify, now, str, type ActionState } from "@/lib/admin-helpers";
-import { can, canEditBanners, canEditPost, canPublish, FINANCE_ACCESS, FINANCE_APPROVERS, inScope, roleInfo, roleLabel, ROLES, type FinanceAccess } from "@/lib/permissions";
+import { allowedPostTypes, can, canEditBanners, canEditPost, canPublish, FINANCE_ACCESS, FINANCE_APPROVERS, inScope, roleInfo, roleLabel, ROLES, type FinanceAccess } from "@/lib/permissions";
 import { assertRoleScope, assertSeat, loadStructure, recordScope, scopeFromForm } from "@/lib/structure";
 import { appendToSheet } from "@/lib/google";
 import { storeUpload } from "@/lib/storage";
@@ -71,6 +71,8 @@ export async function savePost(_prev: ActionState, fd: FormData): Promise<Action
     const type = str(fd, "type", 20) as PostType;
     const title = str(fd, "title", 200);
     if (!POST_TYPES.includes(type)) throw new Error("Choose a content type.");
+    const allowed = allowedPostTypes(user.role);
+    if (allowed && !allowed.includes(type)) throw new Error("As a TATWA Contributor you can send Articles & Poems or Research & Resources.");
     if (title.length < 3) throw new Error("Please add a title.");
 
     const existing = id ? await db.get("posts", id) : null;

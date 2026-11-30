@@ -31,6 +31,7 @@ export function PostEditor({
   units,
   videoHref,
   canApprovePublic = false,
+  allowedTypes,
 }: {
   post?: Post;
   canPublish: boolean;
@@ -39,10 +40,12 @@ export function PostEditor({
   units: Unit[];
   /** Where "Video (YouTube)" leads. Only set for new content by people who can add or submit videos. */
   videoHref?: string;
+  /** Limit the content types offered (C1B Contributors: TATWA writing only). */
+  allowedTypes?: PostType[] | null;
 }) {
   const router = useRouter();
   const [state, action, pending] = useActionState<ActionState, FormData>(savePost, null);
-  const [type, setType] = useState<PostType>(post?.type ?? "news");
+  const [type, setType] = useState<PostType>(post?.type ?? allowedTypes?.[0] ?? "news");
   const [cover, setCover] = useState(post?.cover ?? "");
 
   return (
@@ -77,7 +80,7 @@ export function PostEditor({
               }}
               className="field"
             >
-              {(Object.keys(POST_TYPE_LABEL) as PostType[]).map((t) => (
+              {(Object.keys(POST_TYPE_LABEL) as PostType[]).filter((t) => !allowedTypes || allowedTypes.includes(t) || t === post?.type).map((t) => (
                 <option key={t} value={t}>{POST_TYPE_LABEL[t]}</option>
               ))}
               {!post && videoHref && <option value={VIDEO_OPTION}>Video (YouTube)</option>}

@@ -27,6 +27,7 @@ Media partner: [Gorkha TV](https://gorkhatv.site) · News partner: [Khabar Darje
 | L5-1 | Project Coordinator | Programme | Projects in their Programme: add, archive, mark completed. |
 | L6 | Members of General Assembly | General Assembly | Uploads for review; tagged to a G4 GP/Ward. |
 | SYS | Website Administrator | Technical support | Website appearance only; no executive authority, no finance (`SYS_EMAILS`). |
+| C1A / C1B / H1 | Creator (FRAME) / Contributor (TATWA) / Honorary | Associates | Submit videos and photos (C1A) or writing (C1B) for review; H1 advises. No voting rights. |
 
 **Structure** (Admin → Structure): Directorates (with ON/OFF activation), Departments, Programmes, Projects, official Designations and geographical units G1 District → G2 Subdivision → G3 Block → G4 GP/Ward. Admin and member forms use cascading dropdowns; scoped leaders only see their own unit and area.
 
@@ -55,7 +56,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000. With no `DATABASE_URL` set, the site uses a local file database (`.data/pahad-db.json`, never committed) with seven **local-only demo accounts**, one per level:
+Open http://localhost:3000. With no `DATABASE_URL` set, the site uses a local file database (`.data/pahad-db.json`, never committed) with nine **local-only demo accounts**, one per level:
 
 | Email | Level |
 |---|---|
@@ -66,6 +67,8 @@ Open http://localhost:3000. With no `DATABASE_URL` set, the site uses a local fi
 | `director@pahad.local` | L3 D0 Managing Director (Media, Communications and Cultural Documentation) |
 | `sys@pahad.local` | SYS Website Administrator |
 | `editor@pahad.local` | L6 Member of General Assembly |
+| `creator@pahad.local` | C1A Creator (FRAME) |
+| `writer@pahad.local` | C1B Contributor (TATWA) |
 
 The shared demo password is `DEV_PASSWORD` in [`src/lib/db/seed.ts`](src/lib/db/seed.ts). These accounts are never created on Vercel or when a real database is connected. To start over locally, delete the `.data` folder.
 

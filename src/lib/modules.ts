@@ -45,6 +45,7 @@ export const MODULES: Record<ModuleKey, { label: string; path: string; about: st
     sections: [
       { key: "stage", eyebrow: "PAHAD", title: "Community Events", help: "The 3D event carousel (coverflow, arc fan or depth stack) with filters. Shows today's and upcoming events." },
       { key: "community", eyebrow: "", title: "Include PAHAD+ community events", help: "Tick Show to add verified PAHAD+ events to the carousel under \"Community\". This section has nothing of its own to show." },
+      { key: "suggest", eyebrow: "Visitors", title: "Suggest an event or activity", help: "A short form anyone can use to suggest an event. Suggestions arrive in Messages as \"Event suggestion\"." },
       { key: "members", eyebrow: "Members", title: "Members' events", help: "Members Only events, shown to signed-in members." },
       { key: "featured", eyebrow: "Featured", title: "Highlights", help: "Posts and videos placed on Events in Featured or Videos." },
       { key: "past", eyebrow: "Archive", title: "Past events", help: "Earlier events. 0 = show all.", limit: 12 },
