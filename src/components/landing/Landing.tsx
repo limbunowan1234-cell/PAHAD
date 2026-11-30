@@ -83,7 +83,7 @@ export function Landing({ slides, renderedAt, directorates, categories, menu, ex
                 onKeyDown={(e) => { if (e.key === "Escape") setSearchOpen(false); }} placeholder="Search PAHAD..." aria-label="Search PAHAD" />
               <button type="submit" className={s["search-toggle-btn"]} aria-label="Search"><Search size={16} strokeWidth={2.25} aria-hidden /><span>Search</span></button>
             </form>
-            <Link href="/admin/login" className={s["dashboard-login-btn"]}><UserRound size={16} strokeWidth={2.25} aria-hidden /><span>User Login</span></Link>
+            <Link href="/admin/login" className={s["dashboard-login-btn"]}><UserRound size={16} strokeWidth={2.25} aria-hidden /><span>Login</span></Link>
           </div>
         </div>
       </nav>
@@ -116,7 +116,7 @@ export function Landing({ slides, renderedAt, directorates, categories, menu, ex
                 </li>
               ))}
             </ul>
-            <Link href="/admin/login" className={s["drawer-login"]} onClick={() => setMenuOpen(false)}><UserRound size={16} aria-hidden /> Dashboard login</Link>
+            <Link href="/admin/login" className={s["drawer-login"]} onClick={() => setMenuOpen(false)}><UserRound size={16} aria-hidden /> Login</Link>
           </nav>
         </div>
       )}

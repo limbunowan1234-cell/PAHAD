@@ -147,7 +147,7 @@ export function HeaderView({ pathname, menu = nav, languages = false }: { pathna
               onClick={() => setOpen(false)}
               className="mt-4 flex w-full items-center justify-center gap-2 rounded-full border-[1.5px] border-teal py-3 font-semibold text-teal hover:bg-sand"
             >
-              <LogIn className="h-5 w-5" aria-hidden /> Dashboard Login
+              <LogIn className="h-5 w-5" aria-hidden /> Login
             </Link>
             <Link href="/membership" onClick={() => setOpen(false)} className="btn btn-primary mt-3 w-full">
               Become a member
