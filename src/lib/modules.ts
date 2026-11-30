@@ -14,7 +14,7 @@ export const MODULES: Record<ModuleKey, { label: string; path: string; about: st
   frame: {
     label: "FRAME",
     path: "/frame",
-    about: "FRAME is PAHAD's media page: a streaming-style showcase of every film and video, plus news, photos and media partners, at pahad.org/frame. Set each video's category, maker and poster in Videos.",
+    about: "FRAME is PAHAD's media page: a streaming-style showcase of every film and video, plus news and photos, at pahad.org/frame. Set each video's category, maker and poster in Videos.",
     sections: [
       { key: "hero", eyebrow: "FRAME Original", title: "Featured", help: "The big player at the top. Shows videos ticked \"Feature in the FRAME hero\" in Videos (or the newest ones)." },
       { key: "showcase", eyebrow: "", title: "Featured showcase", help: "A strip of posters under the hero. Click one to show it in the hero." },
@@ -23,7 +23,6 @@ export const MODULES: Record<ModuleKey, { label: string; path: string; about: st
       { key: "news", eyebrow: "Latest", title: "News & stories", help: "Published news posts (Content → News).", limit: 6 },
       { key: "photos", eyebrow: "Photos", title: "Moments from our journey", help: "Photos from the Gallery module.", limit: 12 },
       { key: "featured", eyebrow: "Featured", title: "Highlights", help: "Posts and videos placed on FRAME in Featured or Videos." },
-      { key: "partners", eyebrow: "Media partners", title: "Our media partners", help: "Gorkha TV and Khabar Darjeeling." },
     ],
   },
   tatwa: {

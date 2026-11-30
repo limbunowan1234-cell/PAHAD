@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { GalleryGrid } from "@/components/site/GalleryGrid";
 import { PageFeatures } from "@/components/site/PageFeatures";
 import { EmptyState, PostCard, SectionHeading, TextLink } from "@/components/site/ui";
@@ -17,7 +16,7 @@ export const metadata: Metadata = pageMetadata({
 const ANCHOR: Record<string, string> = { news: "news", photos: "photos" };
 const SHOWCASE = new Set(["hero", "showcase", "contributors", "rows"]);
 
-/** FRAME: the one page for all of PAHAD's media and videos: a streaming-style showcase, then news, photos and partners. Arranged in Admin → FRAME. */
+/** FRAME: the one page for all of PAHAD's media and videos: a streaming-style showcase, then news and photos (media partners are in the footer). Arranged in Admin → FRAME. */
 export default async function FramePage() {
   const [config, news, films, media] = await Promise.all([getModule("frame"), getPublishedPosts("news"), getFilmVideos(), getMedia()]);
   const sections = visibleSections(config);
@@ -61,22 +60,6 @@ export default async function FramePage() {
       }
       case "featured":
         return <PageFeatures key={s.key} page="frame" />;
-      case "partners":
-        return wrap(<>
-          {head()}
-          <div className="mt-8 grid gap-5 sm:grid-cols-2">
-            <a href="https://gorkhatv.site" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 rounded-2xl bg-white p-5 ring-1 ring-line hover:ring-teal">
-              <span className="flex h-14 w-24 items-center justify-center rounded-xl bg-teal-950 p-2">
-                <Image src="/partners/gorkhatv.png" alt="" width={90} height={17} className="h-auto w-full" />
-              </span>
-              <span><span className="block font-display text-lg text-teal">Gorkha TV</span><span className="text-sm text-muted">Video and creators from the hills</span></span>
-            </a>
-            <a href="https://khabardarjeeling.in" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 rounded-2xl bg-white p-5 ring-1 ring-line hover:ring-teal">
-              <Image src="/partners/khabar-darjeeling.jpg" alt="" width={56} height={56} className="h-14 w-14 rounded-full" />
-              <span><span className="block font-display text-lg text-teal">Khabar Darjeeling</span><span className="text-sm text-muted">Regional news from Darjeeling and beyond</span></span>
-            </a>
-          </div>
-        </>);
       default:
         return null;
     }

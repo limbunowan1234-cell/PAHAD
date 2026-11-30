@@ -7,6 +7,7 @@ import { visibleMenu } from "@/lib/menu";
 import { site, type NavGroup } from "@/lib/site";
 import { SocialIcon } from "./SocialIcon";
 import { InstallAppButton } from "./InstallApp";
+import { HideOn } from "./HideOn";
 
 /**
  * Footer columns follow the website menu (Admin → Pages): one column per section with links,
@@ -91,6 +92,8 @@ export async function Footer() {
         </div>
       </div>
 
+      {/* Our media partners: shown once, here, on every page (the Partners page lists them in full). */}
+      <HideOn paths={["/partners"]}>
       <div className="border-t border-white/10">
         <div className="container-page grid gap-6 py-8 sm:grid-cols-2">
           <a href="https://gorkhatv.site" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 rounded-2xl bg-white/5 p-4 hover:bg-white/10">
@@ -106,6 +109,7 @@ export async function Footer() {
           </a>
         </div>
       </div>
+      </HideOn>
 
       <div className="border-t border-white/10">
         <div className="container-page flex flex-col gap-3 py-6 text-xs text-white/60 sm:flex-row sm:items-center sm:justify-between">
