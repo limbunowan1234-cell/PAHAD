@@ -35,8 +35,8 @@ export const ROLES: RoleInfo[] = [
     summary: "Records and verifies finance entries and reviews the ledger." },
   { id: "gb_member", code: "L1 E", label: "Additional Member of GB", tier: "Governing Body", level: 1, seats: 5,
     summary: "Governing Body meeting and resolution access." },
-  { id: "admin", code: "L2 E1", label: "Chief Executive Director", tier: "Executive Body", level: 2, seats: 1,
-    summary: "Runs active Directorates and inter-directorate coordination." },
+  { id: "admin", code: "SL", label: "Chief Executive Director", tier: "Secretariat", level: 2, seats: 1,
+    summary: "Secretariat Level (SL): keeps PAHAD's records and member roll, issues circulars and notices, handles messages and assigns tasks. Also coordinates the active Directorates." },
   { id: "executive_secretary", code: "L2 E2", label: "Executive Secretary", tier: "Executive Body", level: 2, seats: 1,
     summary: "Executive Secretariat administration and scheduling." },
   { id: "record_officer", code: "L2 E3", label: "Record Officer", tier: "Executive Body", level: 2, seats: 1,
@@ -106,7 +106,7 @@ export const PERMISSIONS = {
 
   "submissions.view": [P, GS, JS, C, ES, SYS],
   "submissions.manage": [P, GS, JS, C, ES],
-  "submissions.delete": [P, GS],
+  "submissions.delete": [P, GS, C],
 
   "partners.manage": [P, GS, C],
   "people.manage": [P, GS, C], // the public "Our Team" page
@@ -132,7 +132,7 @@ export const PERMISSIONS = {
   "gbm.vote": [P, GS, JS, TR, GB],
 
   // Circulars and the General Assembly member portal
-  "circulars.issue": [P, GS, JS],
+  "circulars.issue": [P, GS, JS, C], // C = SL Secretariat (Chief Executive Director)
   "circulars.view": [...EXEC, SYS, CR, CB, HN],
   "portal.invite": [P, GS], // give verified members an L6 portal account
 

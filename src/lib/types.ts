@@ -5,7 +5,7 @@ export type Role =
   | "joint_secretary" // L1 C Joint / Additional Secretary
   | "treasurer" // L1 D Treasury
   | "gb_member" // L1 E Additional Member of the Governing Body (max 5 active)
-  | "admin" // L2 E1 Chief Executive Director
+  | "admin" // SL Secretariat Level: Chief Executive Director
   | "executive_secretary" // L2 E2
   | "record_officer" // L2 E3
   | "directorate_head" // L3 D0 Managing Director (scoped to a Directorate)
