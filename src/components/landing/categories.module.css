@@ -1,6 +1,7 @@
 /* Home page categories: a row of photo cards under the Hero (Admin → Home Page → Categories). */
 .section { background: #0b1f19; padding: 38px 0 44px; }
 .inner { max-width: 1380px; margin: 0 auto; padding: 0 5.2%; }
+.kicker { margin: 0 0 4px; color: #f5c869; font-size: .72rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; }
 .heading { margin: 0 0 18px; color: #fff8ee; font-family: var(--font-cormorant), Georgia, serif; font-size: clamp(1.6rem, 3vw, 2.2rem); font-weight: 700; }
 .row { list-style: none; margin: 0; padding: 0 0 8px; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 1fr); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.2) transparent; }
 .row li { scroll-snap-align: start; }

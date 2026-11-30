@@ -6,8 +6,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Search, UserRound, X } from "lucide-react";
 import type { NavGroup } from "@/lib/site";
-import type { Directorate, LandingCategory, ExploreText, FooterLink, HeaderAsset, LandingSlide } from "@/lib/landing";
-import { DirectorateShowcase } from "./DirectorateShowcase";
+import type { LandingCategory, ExploreText, FooterLink, HeaderAsset, LandingSlide } from "@/lib/landing";
 import { LandingCategories } from "./LandingCategories";
 import { HeroCarousel } from "./HeroCarousel";
 import s from "./landing.module.css";
@@ -17,7 +16,6 @@ const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ")
 type Props = {
   slides: LandingSlide[];
   renderedAt: number;
-  directorates: Directorate[];
   categories: LandingCategory[];
   menu: NavGroup[];
   explore: ExploreText;
@@ -26,8 +24,8 @@ type Props = {
   fullName: string;
 };
 
-/** The home page: crest banner, menu, Hero carousel, the directorate showcase and the footer. All managed in Admin → Home Page. */
-export function Landing({ slides, renderedAt, directorates, categories, menu, explore, footerLinks, asset, fullName }: Props) {
+/** The home page: crest banner, menu, Hero carousel, the categories and the footer. All managed in Admin → Home Page. */
+export function Landing({ slides, renderedAt, categories, menu, explore, footerLinks, asset, fullName }: Props) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -126,9 +124,7 @@ export function Landing({ slides, renderedAt, directorates, categories, menu, ex
         {/* Hero: Super Admin slides (Admin → Home Page), a new one every 4 seconds */}
         <HeroCarousel slides={slides} renderedAt={renderedAt} />
         {/* Categories (Admin → Home Page): Events, FRAME, TATWA… */}
-        <LandingCategories items={categories} />
-        {/* The directorates (Admin → Home Page) */}
-        <DirectorateShowcase items={directorates} explore={explore} />
+        <LandingCategories items={categories} explore={explore} />
       </main>
 
       <footer className={s["site-footer"]}>

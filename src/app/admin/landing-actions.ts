@@ -7,8 +7,7 @@ import { safeUrl, toImageUrl } from "@/lib/drive";
 import { cleanHref } from "@/lib/menu";
 import {
   CATEGORIES_SETTING, DEFAULT_CATEGORIES, MAX_CATEGORIES, parseCategories, sanitizeCategory, type LandingCategory,
-  ASSET_SETTING, DEFAULT_DIRECTORATES, DIRECTORATES_SETTING, EXPLORE_SETTING, FOOTER_SETTING, HERO, MAX_ASSET_HTML, MAX_DIRECTORATES, parseAsset, parseDirectorates,
-  parseFooterLines, parseSlides, parseVideoLink, sanitizeDirectorate, sanitizeSlide, SLIDES_SETTING, type Directorate, type LandingSlide,
+  ASSET_SETTING, EXPLORE_SETTING, FOOTER_SETTING, HERO, MAX_ASSET_HTML, parseAsset, parseFooterLines, parseSlides, parseVideoLink, sanitizeSlide, SLIDES_SETTING, type LandingSlide,
 } from "@/lib/landing";
 import type { PublicUser } from "@/lib/types";
 
@@ -21,9 +20,7 @@ async function put(user: PublicUser, id: string, value: string) {
 }
 
 const loadSlides = async () => parseSlides((await db.get("settings", SLIDES_SETTING))?.value) ?? [];
-const loadSpaces = async () => parseDirectorates((await db.get("settings", DIRECTORATES_SETTING))?.value);
 const saveSlides = (user: PublicUser, list: LandingSlide[]) => put(user, SLIDES_SETTING, JSON.stringify(list));
-const saveSpaces = (user: PublicUser, list: Directorate[]) => put(user, DIRECTORATES_SETTING, JSON.stringify(list));
 
 /** "2026-12-01T09:30" from a datetime-local field, read as India time. */
 function istDate(fd: FormData, key: string) {
@@ -132,68 +129,6 @@ export async function moveSlide(id: string, dir: -1 | 1): Promise<ActionState> {
     [list[i], list[j]] = [list[j], list[i]];
     await saveSlides(user, list);
     return "Order saved.";
-  });
-}
-
-// ------------------------------------------------------------------ explore spaces
-export async function saveSpace(_prev: ActionState, fd: FormData): Promise<ActionState> {
-  return guarded("landing.manage", async (user) => {
-    const list = await loadSpaces();
-    const id = str(fd, "id", 60);
-    const existing = id ? list.find((s) => s.id === id) : undefined;
-    if (id && !existing) throw new Error("This directorate no longer exists.");
-    if (!existing && list.length >= MAX_DIRECTORATES) throw new Error(`At most ${MAX_DIRECTORATES} directorates. Remove one first.`);
-    const d = sanitizeDirectorate({
-      id: existing?.id ?? newId(),
-      code: str(fd, "code", 4), name: str(fd, "name", 24), fullName: str(fd, "fullName", 120), area: str(fd, "area", 60),
-      summary: str(fd, "summary", 300), focus: String(fd.get("focus") ?? "").split(/\r?\n/), style: str(fd, "style", 10),
-      href: str(fd, "href", 300), action: str(fd, "action", 30), hidden: fd.get("hidden") === "on",
-    });
-    if (!d) throw new Error("Give the directorate a name and a link (a page on this site such as /tatwa, or an https address).");
-    await saveSpaces(user, existing ? list.map((s) => (s.id === d.id ? d : s)) : [...list, d]);
-    await log(user, existing ? "updated" : "added", "home directorate", d.id, d.name);
-    return existing ? `${d.name} saved.` : `${d.name} added.`;
-  });
-}
-
-export async function deleteSpace(id: string): Promise<ActionState> {
-  return guarded("landing.manage", async (user) => {
-    const list = await loadSpaces();
-    const s = list.find((x) => x.id === id);
-    if (!s) throw new Error("This directorate no longer exists.");
-    await saveSpaces(user, list.filter((x) => x.id !== id));
-    await log(user, "deleted", "home directorate", id, s.name);
-    return `${s.name} removed.`;
-  });
-}
-
-export async function toggleSpace(id: string): Promise<ActionState> {
-  return guarded("landing.manage", async (user) => {
-    const list = await loadSpaces();
-    const s = list.find((x) => x.id === id);
-    if (!s) throw new Error("This directorate no longer exists.");
-    await saveSpaces(user, list.map((x) => (x.id === id ? { ...x, hidden: !x.hidden } : x)));
-    return s.hidden ? `${s.name} shown.` : `${s.name} hidden.`;
-  });
-}
-
-export async function moveSpace(id: string, dir: -1 | 1): Promise<ActionState> {
-  return guarded("landing.manage", async (user) => {
-    const list = await loadSpaces();
-    const i = list.findIndex((x) => x.id === id);
-    const j = i + dir;
-    if (i < 0 || j < 0 || j >= list.length) return "Already in place.";
-    [list[i], list[j]] = [list[j], list[i]];
-    await saveSpaces(user, list);
-    return "Order saved.";
-  });
-}
-
-export async function resetSpaces(): Promise<ActionState> {
-  return guarded("landing.manage", async (user) => {
-    await saveSpaces(user, DEFAULT_DIRECTORATES);
-    await log(user, "reset", "home directorates", "", "Back to the six built-in directorates");
-    return "Directorates reset to the built-in six.";
   });
 }
 
