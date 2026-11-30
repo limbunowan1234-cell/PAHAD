@@ -9,6 +9,8 @@
 
 /* top bar */
 .bar { max-width: 1280px; margin: 0 auto; padding: 20px clamp(16px, 4vw, 40px) 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brandGroup { display: inline-flex; align-items: center; gap: 14px; }
+.divider { width: 1px; height: 24px; background: var(--line); }
 .brand { display: inline-flex; align-items: center; gap: 8px; font-size: 0.88rem; font-weight: 600; letter-spacing: -0.01em; }
 .brand > span:last-child { color: #a3a3a3; }
 .brandIcon { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--ink); color: #fff; }

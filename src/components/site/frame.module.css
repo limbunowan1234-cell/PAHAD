@@ -9,6 +9,8 @@
 
 /* top bar */
 .bar { position: relative; z-index: 3; display: flex; align-items: center; gap: 28px; padding: 18px clamp(16px, 4vw, 56px); background: linear-gradient(180deg, rgba(0,0,0,.85), rgba(0,0,0,.4)); border-bottom: 1px solid var(--line); }
+.homeGroup { display: inline-flex; align-items: center; gap: 14px; flex-shrink: 0; }
+.divider { width: 1px; height: 26px; background: rgba(255,255,255,.22); }
 .logo { display: inline-flex; align-items: center; gap: 10px; flex-shrink: 0; font-weight: 800; font-size: 1.1rem; letter-spacing: 0.06em; }
 .logo svg { width: 34px; height: 34px; }
 .logo em { font-style: normal; color: var(--orange); }

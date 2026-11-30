@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Download, Pause, Play, Search, X } from "lucide-react";
 import type { ModuleSection } from "@/lib/modules";
 import { BOOK_COVERS } from "./book-covers";
+import { HomeMark } from "./HomeMark";
 import s from "./tatwa.module.css";
 
 export type Book = {
@@ -144,7 +145,8 @@ export function TatwaCatalog({ books, sections }: { books: Book[]; sections: Mod
         return (
           <div key="catalog">
             <div className={s.bar}>
-              <span className={s.brand}><span className={s.brandIcon}><BookOpen size={14} aria-hidden /></span>TATWA<span>.catalog</span></span>
+              <span className={s.brandGroup}><HomeMark /><span className={s.divider} aria-hidden />
+              <span className={s.brand}><span className={s.brandIcon}><BookOpen size={14} aria-hidden /></span>TATWA<span>.catalog</span></span></span>
               <div className={s.barTools}>
                 <button type="button" className={s.pill} onClick={() => setRevolving((r) => !r)} aria-pressed={revolving}>
                   {revolving ? <Pause size={11} className={s.green} aria-hidden /> : <Play size={11} aria-hidden />} Revolving: {revolving ? "on" : "off"}

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Play, Search, X } from "lucide-react";
 import { FRAME_CATEGORIES, FRAME_CONTRIBUTORS, FRAME_ROWS } from "@/lib/frame";
 import type { ModuleSection } from "@/lib/modules";
+import { HomeMark } from "./HomeMark";
 import s from "./frame.module.css";
 
 export type FrameVideo = {
@@ -192,7 +193,7 @@ export function FrameShowcase({ videos, sections }: { videos: FrameVideo[]; sect
   return (
     <div ref={top} id="films" className={s.frame}>
       <div className={s.bar}>
-        <Logo />
+        <span className={s.homeGroup}><HomeMark dark /><span className={s.divider} aria-hidden /><Logo /></span>
         <nav className={s.tabs} aria-label="FRAME categories">
           {["ALL", ...tabs].map((t) => (
             <button key={t} type="button" aria-pressed={tab === t} className={cx(s.tab, tab === t && s.tabOn)} onClick={() => setTab(t)}>{t === "ALL" ? "All" : t}</button>

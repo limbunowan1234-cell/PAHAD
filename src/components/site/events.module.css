@@ -9,6 +9,8 @@
 .inner { position: relative; max-width: 1080px; margin: 0 auto; padding: 22px 20px 40px; }
 
 .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brandGroup { display: inline-flex; align-items: center; gap: 14px; }
+.divider { width: 1px; height: 26px; background: rgba(255,255,255,.22); }
 .brand { display: inline-flex; align-items: center; gap: 10px; }
 .brand svg { width: 38px; height: 38px; }
 .brand strong { font-size: 1.05rem; font-weight: 800; }
