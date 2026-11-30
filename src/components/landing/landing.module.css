@@ -389,24 +389,26 @@
   white-space:pre-line;
 }
 
+/* Phones: a compact header (one crest row, one button row) so the Hero starts high on the screen. */
 @media (max-width: 760px){
-  .sacred-inner{
-    grid-template-columns:1fr;
-    justify-items:center;
-    text-align:center;
-    gap:14px;
-  }
-  .crest-lockup{
-    flex-direction:column;
-    gap:10px;
-  }
-  .nav-shell{
-    flex-wrap:wrap;
-  }
-  .mobile-nav-toggle{
-    display:inline-flex;
-  }
-
+  .sacred-banner{padding:10px 16px}
+  .sacred-inner{grid-template-columns:1fr auto;gap:10px}
+  .crest-lockup{gap:10px}
+  .crest-emblem{width:44px;height:44px}
+  .crest-titles{gap:2px;min-width:0}
+  .crest-main-title{font-size:1.35rem;letter-spacing:.12em}
+  .crest-acronym{font-size:.64rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .header-asset-img,.header-asset-frame{max-height:44px}
+  .site-header{padding:8px 16px}
+  .nav-shell{gap:8px}
+  .mobile-nav-toggle{padding:7px 12px}
+  .search-box{padding:3px}
+  .search-toggle-btn{padding:7px;border-radius:50%}
+  .search-toggle-btn span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+  .search-box.open .search-input{width:min(46vw,190px);margin-left:8px}
+  /* Login is also in the menu: give the open search box the room. */
+  .search-box.open + .dashboard-login-btn{display:none}
+  .dashboard-login-btn{padding:7px 12px}
 }
 
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
