@@ -43,6 +43,8 @@ const nextConfig: NextConfig = {
       { source: "/videos", destination: "/frame#films", permanent: true },
       { source: "/writings", destination: "/tatwa", permanent: true },
       { source: "/library", destination: "/tatwa", permanent: true },
+      // Knowledge & Research was the same list of resources as TATWA: one page now.
+      { source: "/knowledge", destination: "/tatwa", permanent: true },
     ];
     return [...moved, ...aliases.map((host) => ({
       source: "/:path*",

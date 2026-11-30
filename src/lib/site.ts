@@ -44,21 +44,18 @@ export const nav: NavGroup[] = [
     items: [
       { label: "Areas of Work", href: "/our-work", description: "Five connected areas, one purpose" },
       { label: "Programmes", href: "/programmes", description: "Turning priorities into practical work" },
-      { label: "Knowledge & Research", href: "/knowledge", description: "Local knowledge, shared learning" },
-      { label: "TATWA Library", href: "/tatwa", description: "Research, reports and resources" },
+      { label: "TATWA: Knowledge & Writing", href: "/tatwa", description: "Research, reports, articles and poetry" },
     ],
   },
   {
     label: "Media",
     href: "/frame",
     items: [
-      { label: "FRAME", href: "/frame", description: "All of PAHAD's media in one place" },
+      { label: "FRAME", href: "/frame", description: "Films, music, news and photos in one place" },
       { label: "News & Stories", href: "/news", description: "Announcements and updates" },
       { label: "Events", href: "/events", description: "What’s on now and coming up" },
       { label: "Gallery", href: "/gallery", description: "Moments from our journey" },
-      { label: "Articles & Poetry", href: "/tatwa", description: "Writing from the hills, in TATWA" },
       { label: "Birthdays", href: "/birthdays", description: "Wishes for our members" },
-      { label: "Local Films & Documentaries", href: "/frame#films", description: "Films and documentaries, in FRAME" },
       { label: "PAHAD+ app", href: "/plus", description: "Events, places, local business and briefs from the hills" },
     ],
   },

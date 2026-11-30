@@ -6,7 +6,6 @@ export const PLACEMENT_PAGES: { key: PageKey; label: string; path: string }[] = 
   { key: "about", label: "About", path: "/about" },
   { key: "our-work", label: "Our Work", path: "/our-work" },
   { key: "programmes", label: "Programmes", path: "/programmes" },
-  { key: "knowledge", label: "Knowledge & Research", path: "/knowledge" },
   { key: "frame", label: "FRAME (Media)", path: "/frame" },
   { key: "tatwa", label: "TATWA Library", path: "/tatwa" },
   { key: "news", label: "News & Stories", path: "/news" },
