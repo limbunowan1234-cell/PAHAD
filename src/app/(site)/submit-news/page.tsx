@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import { CheckCircle2, Newspaper, ShieldCheck } from "lucide-react";
 import { NewsForm } from "@/components/site/forms";
 import { PageHero } from "@/components/site/ui";
@@ -38,14 +37,6 @@ export default function SubmitNewsPage() {
               ))}
             </ol>
           </div>
-          <a href="https://khabardarjeeling.in" target="_blank" rel="noopener noreferrer" className="flex items-center gap-4 rounded-[var(--radius-card)] bg-white p-5 ring-1 ring-line hover:ring-teal">
-            <Image src="/partners/khabar-darjeeling.jpg" alt="" width={56} height={56} className="h-14 w-14 rounded-full" />
-            <span>
-              <span className="block text-xs font-bold uppercase tracking-[0.14em] text-coral-700">News partner</span>
-              <span className="block font-display text-lg text-teal">Khabar Darjeeling</span>
-              <span className="text-sm text-muted">Where checked stories are published</span>
-            </span>
-          </a>
           <p className="rounded-[var(--radius-card)] border border-line p-5 text-sm leading-relaxed text-muted">
             In an emergency, call <strong className="text-ink">112</strong> first. This desk is for news, not urgent help.
           </p>
