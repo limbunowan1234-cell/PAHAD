@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Landing } from "@/components/landing/Landing";
-import { getHeroOverride, getLandingConfig, getPageVideos, getSiteImages } from "@/lib/data";
+import { getFilmsPage, getHeroOverride, getLandingConfig, getMenu, getPageVideos, getSiteImages } from "@/lib/data";
+import { visibleMenu } from "@/lib/menu";
 import { HERO_PAGES, heroSettingId, type HeroKey } from "@/lib/heroes";
 import { HERO, isCandidate, type LandingSlide } from "@/lib/landing";
 import { pageMetadata } from "@/lib/seo";
@@ -33,9 +34,9 @@ function builtInSlides(images: Record<string, string>, home: Awaited<ReturnType<
   ].slice(0, HERO.maxSlides);
 }
 
-/** Home page: Hero slides, the directorates and footer links all come from Admin → Home Page. */
+/** Home page: Hero slides, categories and footer links all come from Admin → Home Page. */
 export default async function HomePage() {
-  const [config, images, homeHero, homeVideos] = await Promise.all([getLandingConfig(), getSiteImages(), getHeroOverride("home"), getPageVideos("home")]);
+  const [config, images, homeHero, homeVideos, menu, films] = await Promise.all([getLandingConfig(), getSiteImages(), getHeroOverride("home"), getPageVideos("home"), getMenu(), getFilmsPage()]);
   const videoIds = [homeHero.video, ...homeVideos.map((v) => v.youtube_id)].filter((v, i, a): v is string => Boolean(v) && a.indexOf(v) === i).slice(0, 2);
   const slides = (config.slides ?? builtInSlides(images, homeHero, videoIds)).filter((sl) => isCandidate(sl, config.at));
 
@@ -43,7 +44,8 @@ export default async function HomePage() {
     <Landing
       slides={slides}
       renderedAt={config.at}
-      directorates={config.directorates.filter((d) => !d.hidden)}
+      categories={config.categories.filter((c) => !c.hidden)}
+      menu={visibleMenu(menu, films.title)}
       explore={config.explore}
       footerLinks={config.footer}
       asset={config.asset}

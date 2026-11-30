@@ -13,7 +13,7 @@ import { POST_TYPE_LABEL, POST_TYPE_PATH } from "./utils";
 import { youTubeThumb, youTubeWatchUrl } from "./youtube";
 import { customPagePath } from "./menu";
 import { moduleSetting, parseModule, type ModuleConfig, type ModuleKey } from "./modules";
-import { ASSET_SETTING, DIRECTORATES_SETTING, EXPLORE_SETTING, FOOTER_SETTING, parseAsset, parseDirectorates, parseExplore, parseFooter, parseSlides, SLIDES_SETTING, type Directorate, type ExploreText, type FooterLink, type HeaderAsset, type LandingSlide } from "./landing";
+import { ASSET_SETTING, CATEGORIES_SETTING, parseCategories, type LandingCategory, EXPLORE_SETTING, FOOTER_SETTING, parseAsset, parseExplore, parseFooter, parseSlides, SLIDES_SETTING, type ExploreText, type FooterLink, type HeaderAsset, type LandingSlide } from "./landing";
 
 /** settings row: "off" turns the whole Featured section off; anything else is on. */
 export const FEATURED_SWITCH = "featured:enabled";
@@ -328,12 +328,12 @@ export async function getLanguageSwitchOn(): Promise<boolean> {
 }
 
 /** Home page content from Admin → Home Page. `slides` is null until the President saves the first slide. */
-export async function getLandingConfig(): Promise<{ slides: LandingSlide[] | null; directorates: Directorate[]; explore: ExploreText; footer: FooterLink[]; asset: HeaderAsset; at: number }> {
+export async function getLandingConfig(): Promise<{ slides: LandingSlide[] | null; categories: LandingCategory[]; explore: ExploreText; footer: FooterLink[]; asset: HeaderAsset; at: number }> {
   "use cache";
   cacheLife("hours");
   cacheTag("settings");
-  const [slides, directorates, explore, footer, asset] = await Promise.all([SLIDES_SETTING, DIRECTORATES_SETTING, EXPLORE_SETTING, FOOTER_SETTING, ASSET_SETTING].map((id) => db.get("settings", id)));
-  return { slides: parseSlides(slides?.value), directorates: parseDirectorates(directorates?.value), explore: parseExplore(explore?.value), footer: parseFooter(footer?.value), asset: parseAsset(asset?.value), at: Date.now() };
+  const [slides, explore, footer, asset, categories] = await Promise.all([SLIDES_SETTING, EXPLORE_SETTING, FOOTER_SETTING, ASSET_SETTING, CATEGORIES_SETTING].map((id) => db.get("settings", id)));
+  return { slides: parseSlides(slides?.value), categories: parseCategories(categories?.value), explore: parseExplore(explore?.value), footer: parseFooter(footer?.value), asset: parseAsset(asset?.value), at: Date.now() };
 }
 
 /** Section order and wording for the FRAME, TATWA and Events pages (Admin → FRAME / TATWA / Events). */
