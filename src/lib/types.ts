@@ -12,7 +12,8 @@ export type Role =
   | "department_head" // L4 D1 Department Head (scoped to a Department)
   | "project_coordinator" // L5-1 Project Coordinator (scoped to a Programme)
   | "editor" // L6 Member of the General Assembly
-  | "creator" // C1 Creator: an artist who submits videos (no voting rights)
+  | "creator" // C1A Creator: makes videos, music and photos for FRAME (no voting rights)
+  | "contributor" // C1B Contributor: writes articles, poems, stories and research for TATWA (no voting rights)
   | "honorary" // H1 Honorary Member: advises and trains, non-binding (no voting rights)
   | "sysadmin"; // SYS Website Administrator: sees everything read-only, decides nothing
 
@@ -232,7 +233,7 @@ export type NewsTip = {
   updated_at: string;
 };
 
-export type SubmissionKind = "contact" | "idea" | "volunteer" | "collaborate" | "knowledge";
+export type SubmissionKind = "contact" | "idea" | "volunteer" | "collaborate" | "knowledge" | "event";
 export type Submission = {
   id: string;
   kind: SubmissionKind;

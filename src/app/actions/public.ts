@@ -45,6 +45,27 @@ export async function submitInquiry(_prev: FormState, fd: FormData): Promise<For
   return { ok: true, message: "Thank you. Your message has reached the PAHAD team and we will get back to you." };
 }
 
+/** V1 Visitors suggest an event or activity (Events page). It arrives in Admin → Messages as an "Event suggestion". */
+export async function suggestEvent(_prev: FormState, fd: FormData): Promise<FormState> {
+  if (field(fd, "website")) return { ok: true, message: "Thank you." }; // honeypot
+  const name = field(fd, "name", 120);
+  const email = field(fd, "email", 160);
+  const phone = field(fd, "phone", 30);
+  const title = field(fd, "title", 160);
+  const when = field(fd, "when", 80);
+  const place = field(fd, "place", 120);
+  const details = field(fd, "details", 3000);
+  const errors: Record<string, string> = {};
+  if (title.length < 4) errors.title = "What is the event or activity called?";
+  if (details.length < 20) errors.details = "Tell us a little more: what happens, who it is for (at least 20 characters).";
+  if (name.length < 2) errors.name = "Please enter your name.";
+  if (!EMAIL.test(email)) errors.email = "Please enter a valid email address so we can reply.";
+  if (Object.keys(errors).length) return { ok: false, message: "Please check the highlighted fields.", errors };
+  const message = [`Event suggestion: ${title}`, ...(when ? [`When: ${when}`] : []), ...(place ? [`Where: ${place}`] : []), "", details].join("\n");
+  await db.insert("submissions", { id: newId(), kind: "event", name, email, phone, organisation: "", message, status: "new", created_at: new Date().toISOString() });
+  return { ok: true, message: "Thank you! Your suggestion has reached PAHAD. We'll get in touch if we can take it forward." };
+}
+
 export async function applyForMembership(_prev: FormState, fd: FormData): Promise<FormState> {
   if (field(fd, "website")) return { ok: true, message: "Thank you." };
   const name = field(fd, "name", 120);

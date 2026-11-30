@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { EventsCoverflow, type StageEvent } from "@/components/site/EventsCoverflow";
+import { EventSuggestForm } from "@/components/site/forms";
 import { GridSkeleton, MembersOnlyGrid } from "@/components/site/posts";
 import { PageFeatures } from "@/components/site/PageFeatures";
 import { PostCard, SectionHeading } from "@/components/site/ui";
@@ -40,6 +41,13 @@ async function EventSections() {
     switch (s.key) {
       case "stage":
         return <EventsCoverflow key={s.key} events={stage} eyebrow={s.eyebrow} title={s.title} />;
+      case "suggest":
+        return (
+          <section key={s.key} id="suggest" className="container-page scroll-mt-6 pt-16">
+            <SectionHeading eyebrow={s.eyebrow} title={s.title} />
+            <div className="mt-8 max-w-3xl rounded-[var(--radius-card)] border border-line bg-white p-6 sm:p-8"><EventSuggestForm /></div>
+          </section>
+        );
       case "members":
         return <Suspense key={s.key} fallback={null}><div className="container-page pt-12"><MembersOnlyGrid type="event" /></div></Suspense>;
       case "featured":

@@ -13,7 +13,7 @@ import { cn, formatDate } from "@/lib/utils";
 export const metadata = { title: "Messages" };
 
 const KIND: Record<Submission["kind"], string> = {
-  contact: "General enquiry", idea: "Idea / local need", volunteer: "Volunteer", collaborate: "Collaboration", knowledge: "Knowledge contribution",
+  contact: "General enquiry", idea: "Idea / local need", volunteer: "Volunteer", collaborate: "Collaboration", knowledge: "Knowledge contribution", event: "Event suggestion",
 };
 const TONE = { new: "amber", in_progress: "teal", closed: "grey" } as const;
 const LABEL = { new: "New", in_progress: "In progress", closed: "Closed" };

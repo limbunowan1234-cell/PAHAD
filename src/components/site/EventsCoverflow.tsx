@@ -120,7 +120,7 @@ export function EventsCoverflow({ events, eyebrow, title }: { events: StageEvent
             <svg viewBox="0 0 40 40" aria-hidden><rect width="40" height="40" rx="10" fill="#164d58" /><path d="M6 31 L16 17 L22 25 L27 19 L34 31Z" fill="#f6f3ec" /><circle cx="29" cy="11" r="4" fill="#f2a93b" /></svg>
             <span><strong>{eyebrow || "PAHAD"}</strong><em>{title}</em></span>
           </span></span>
-          <Link href="/get-involved" className={s.propose}>Propose an event</Link>
+          <a href="#suggest" className={s.propose}>Suggest an event</a>
         </div>
 
         <div className={s.controls}>

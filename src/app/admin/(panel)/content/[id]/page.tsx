@@ -4,7 +4,7 @@ import { PostEditor } from "@/components/admin/PostEditor";
 import { Notice, PageHeader } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
-import { canEditPost, canPublish } from "@/lib/permissions";
+import { allowedPostTypes, canEditPost, canPublish } from "@/lib/permissions";
 import { loadStructure, pickableUnits } from "@/lib/structure";
 import { canApprovePublic } from "@/lib/plus/access";
 
@@ -21,7 +21,7 @@ export default async function EditContentPage({ params }: PageProps<"/admin/cont
     <>
       <PageHeader title="Edit content" actions={<Link href="/admin/content" className="text-sm font-semibold text-teal">← All content</Link>} />
       {allowed ? (
-        <PostEditor post={post} canPublish={canPublish(s, user, post)} units={pickableUnits(s, user)} canApprovePublic={canApprovePublic(user)} />
+        <PostEditor post={post} canPublish={canPublish(s, user, post)} units={pickableUnits(s, user)} canApprovePublic={canApprovePublic(user)} allowedTypes={allowedPostTypes(user.role)} />
       ) : (
         <Notice tone="warn">You can’t edit this item. Ask the Chief Executive Director, General Secretary or President for changes.</Notice>
       )}
