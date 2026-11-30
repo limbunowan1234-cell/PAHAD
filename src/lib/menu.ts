@@ -11,7 +11,7 @@ export type MenuGroup = Omit<NavGroup, "items"> & { hidden?: boolean; items?: Me
 const LIMITS = { groups: 10, items: 20, label: 60, description: 120, href: 300 };
 
 /** Pages that moved: FRAME holds every video, TATWA all written content. Saved menus follow automatically. */
-const MOVED: Record<string, string> = { "/films": FILMS_PATH, "/writings": "/tatwa", "/media": "/frame", "/FRAME": "/frame", "/TATWA": "/tatwa" };
+const MOVED: Record<string, string> = { "/films": FILMS_PATH, "/writings": "/tatwa", "/knowledge": "/tatwa", "/media": "/frame", "/FRAME": "/frame", "/TATWA": "/tatwa" };
 
 /** Internal paths ("/news") or https links only. */
 export function cleanHref(href: unknown): string {
@@ -83,15 +83,12 @@ export const BUILT_IN_PAGES: { label: string; href: string }[] = [
   { label: "Voting results", href: "/results" },
   { label: "Areas of Work", href: "/our-work" },
   { label: "Programmes", href: "/programmes" },
-  { label: "Knowledge & Research", href: "/knowledge" },
   { label: "FRAME (Media)", href: "/frame" },
-  { label: "TATWA Library", href: "/tatwa" },
+  { label: "TATWA: Knowledge & Writing", href: "/tatwa" },
   { label: "News & Stories", href: "/news" },
-  { label: "Articles & Poetry", href: "/tatwa" },
   { label: "Birthdays", href: "/birthdays" },
   { label: "Events", href: "/events" },
   { label: "Gallery", href: "/gallery" },
-  { label: "Local Films & Documentaries", href: FILMS_PATH },
   { label: "Partners", href: "/partners" },
   { label: "Ways to Get Involved", href: "/get-involved" },
   { label: "Membership", href: "/membership" },

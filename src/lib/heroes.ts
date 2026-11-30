@@ -14,7 +14,6 @@ export const HERO_PAGES = {
   transparency: { label: "Transparency", path: "/transparency", fallback: "" },
   "our-work": { label: "Our Work", path: "/our-work", fallback: "/images/cloth-donation.jpg" },
   programmes: { label: "Programmes", path: "/programmes", fallback: "/images/drawing-svda-1.jpg" },
-  knowledge: { label: "Knowledge & Research", path: "/knowledge", fallback: "/images/general-meeting.jpg" },
   news: { label: "News & Stories", path: "/news", fallback: "" },
   writings: { label: "Articles & Poetry (article pages)", path: "/writings", fallback: "/images/hills-mural.jpg" },
   birthdays: { label: "Birthdays", path: "/birthdays", fallback: "/images/general-meeting.jpg" },

@@ -13,7 +13,7 @@ import { POST_TYPE_LABEL, POST_TYPE_PATH } from "./utils";
 import { youTubeThumb, youTubeWatchUrl } from "./youtube";
 import { customPagePath } from "./menu";
 import { moduleSetting, parseModule, type ModuleConfig, type ModuleKey } from "./modules";
-import { ASSET_SETTING, CATEGORIES_SETTING, parseCategories, type LandingCategory, EXPLORE_SETTING, FOOTER_SETTING, parseAsset, parseExplore, parseFooter, parseSlides, SLIDES_SETTING, type ExploreText, type FooterLink, type HeaderAsset, type LandingSlide } from "./landing";
+import { DIRECTORATES_SETTING, parseDirectorates, type Directorate, ASSET_SETTING, CATEGORIES_SETTING, parseCategories, type LandingCategory, EXPLORE_SETTING, FOOTER_SETTING, parseAsset, parseExplore, parseFooter, parseSlides, SLIDES_SETTING, type ExploreText, type FooterLink, type HeaderAsset, type LandingSlide } from "./landing";
 
 /** settings row: "off" turns the whole Featured section off; anything else is on. */
 export const FEATURED_SWITCH = "featured:enabled";
@@ -342,4 +342,12 @@ export async function getModule(key: ModuleKey): Promise<ModuleConfig> {
   cacheLife("hours");
   cacheTag("settings");
   return parseModule(key, (await db.get("settings", moduleSetting(key)))?.value);
+}
+
+/** The six directorates for the book on the About PAHAD page (Admin → Home Page → Directorates book). */
+export async function getDirectorates(): Promise<Directorate[]> {
+  "use cache";
+  cacheLife("hours");
+  cacheTag("settings");
+  return parseDirectorates((await db.get("settings", DIRECTORATES_SETTING))?.value);
 }

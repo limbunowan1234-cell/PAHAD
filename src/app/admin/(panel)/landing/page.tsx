@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  deleteCategory, deleteSlide, moveCategory, moveSlide, publishSlide, resetCategories, saveCategory, saveExploreAndFooter, saveHeaderAsset, saveSlide,
-  toggleCategory, toggleSlide,
+  deleteCategory, deleteSlide, deleteSpace, moveCategory, moveSlide, moveSpace, publishSlide, resetCategories, resetSpaces, saveCategory, saveExploreAndFooter, saveHeaderAsset, saveSlide,
+  saveSpace, toggleCategory, toggleSlide, toggleSpace,
 } from "../../landing-actions";
 import { ActionButton, AdminForm, Disclosure } from "@/components/admin/client";
 import { Badge, Card, Field, Notice, PageHeader } from "@/components/admin/ui";
@@ -10,6 +10,7 @@ import { SlideView } from "@/components/landing/HeroCarousel";
 import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/db";
 import {
+  DIRECTORATES_SETTING, DIRECTORATE_STYLES, MAX_DIRECTORATES, parseDirectorates, STYLE_COLORS, STYLE_LABEL, type Directorate,
   ASSET_SETTING, CATEGORIES_SETTING, MAX_CATEGORIES, parseCategories, type LandingCategory, EXPLORE_SETTING, FOOTER_SETTING, HERO, MAX_ASSET_HTML, parseAsset, parseExplore,
   parseFooter, parseSlides, SLIDE_LABELS, SLIDES_SETTING, slideState, videoLink, type LandingSlide,
 } from "@/lib/landing";
@@ -22,6 +23,28 @@ const toLocal = (iso: string) => (iso ? new Date(new Date(iso).getTime() + 330 *
 const when = (iso: string) => new Date(iso).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" });
 
 const TONE = { Live: "green", Draft: "grey", Hidden: "grey", Scheduled: "amber", Expired: "red" } as const;
+
+function DirectorateFields({ d }: { d?: Directorate }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {d && <input type="hidden" name="id" value={d.id} />}
+      <Field label="Short name *" hint="Shown on the spine and cover, e.g. TATWA."><input name="name" required maxLength={24} defaultValue={d?.name} className="field" /></Field>
+      <Field label="Number" hint="e.g. 01"><input name="code" maxLength={4} defaultValue={d?.code} className="field" /></Field>
+      <Field label="What the letters stand for" className="sm:col-span-2"><input name="fullName" maxLength={120} defaultValue={d?.fullName} className="field" /></Field>
+      <Field label="Area" hint="e.g. Research & Knowledge"><input name="area" maxLength={60} defaultValue={d?.area} className="field" /></Field>
+      <Field label="Look (spine pattern and colours)">
+        <select name="style" defaultValue={d?.style ?? "tatwa"} className="field">
+          {DIRECTORATE_STYLES.map((k) => <option key={k} value={k}>{STYLE_LABEL[k]}</option>)}
+        </select>
+      </Field>
+      <Field label="What it does, in plain words" className="sm:col-span-2"><textarea name="summary" rows={2} maxLength={300} defaultValue={d?.summary} className="field" /></Field>
+      <Field label="Focus areas" className="sm:col-span-2" hint="One per line, up to 4."><textarea name="focus" rows={3} defaultValue={d?.focus.join("\n")} className="field" /></Field>
+      <Field label="Page it opens *" hint="A page on this site, e.g. /tatwa, or an https address."><input name="href" required maxLength={300} defaultValue={d?.href} className="field" /></Field>
+      <Field label="Button text"><input name="action" maxLength={30} defaultValue={d?.action} className="field" placeholder="Open" /></Field>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="hidden" defaultChecked={d?.hidden} /> Hidden</label>
+    </div>
+  );
+}
 
 function CategoryFields({ c }: { c?: LandingCategory }) {
   return (
@@ -123,7 +146,8 @@ export default async function LandingAdmin() {
   const user = await requireUser();
   if (!canView(user.role, "landing.manage")) redirect("/admin");
   const manage = can(user.role, "landing.manage");
-  const [slidesRow, exploreRow, footerRow, assetRow, categoriesRow] = await Promise.all([SLIDES_SETTING, EXPLORE_SETTING, FOOTER_SETTING, ASSET_SETTING, CATEGORIES_SETTING].map((id) => db.get("settings", id)));
+  const [slidesRow, exploreRow, footerRow, assetRow, categoriesRow, spacesRow] = await Promise.all([SLIDES_SETTING, EXPLORE_SETTING, FOOTER_SETTING, ASSET_SETTING, CATEGORIES_SETTING, DIRECTORATES_SETTING].map((id) => db.get("settings", id)));
+  const spaces = parseDirectorates(spacesRow?.value);
   const categories = parseCategories(categoriesRow?.value);
   const asset = parseAsset(assetRow?.value);
   const slides = parseSlides(slidesRow?.value);
@@ -134,7 +158,7 @@ export default async function LandingAdmin() {
 
   return (
     <>
-      <PageHeader title="Home Page" description="The Hero slides, the categories, the header asset and the footer links on the home page. Only the President (Super Admin) can change them." />
+      <PageHeader title="Home Page" description="The Hero slides, categories, header asset and footer links on the home page, and the directorates book on the About page. Only the President (Super Admin) can change them." />
       <datalist id="slide-labels">{SLIDE_LABELS.map((l) => <option key={l} value={l} />)}</datalist>
 
       <section className="mb-10">
@@ -235,6 +259,41 @@ export default async function LandingAdmin() {
       </section>
 
       <Notice>The menu (the ☰ Menu button on every page) is edited in <Link href="/admin/menu" className="font-semibold underline">Pages</Link>.</Notice>
+
+      <section className="mb-10">
+        <h2 className="mb-1 font-display text-2xl text-teal">Directorates book (About page)</h2>
+        <p className="mb-4 text-sm text-muted">The book on the About PAHAD page (pahad.org/about): the selected directorate as a book cover, the others as woven spines, then a grid of all of them. Add, edit, remove, hide or move them (up to {MAX_DIRECTORATES}).</p>
+        {manage && (
+          <div className="mb-6 flex flex-wrap items-start gap-3">
+            <div className="min-w-0 flex-1">
+              <Disclosure summary="Add a directorate"><AdminForm action={saveSpace} submitLabel="Add directorate" resetOnSuccess><DirectorateFields /></AdminForm></Disclosure>
+            </div>
+            <ActionButton confirm="Replace your directorates with the built-in six?" action={resetSpaces}>Reset to built-in six</ActionButton>
+          </div>
+        )}
+        <ol className="space-y-3">
+          {spaces.map((d, i) => (
+            <li key={d.id} className="rounded-2xl border border-line bg-white p-4">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md text-xs font-bold" style={{ background: STYLE_COLORS[d.style].spine, color: STYLE_COLORS[d.style].spineText }}>{d.code || i + 1}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-ink">{d.name} {d.hidden && <Badge>Hidden</Badge>}</p>
+                  <p className="text-sm text-muted">{d.area ? `${d.area} · ` : ""}opens {d.href}</p>
+                </div>
+                {manage && (
+                  <div className="flex flex-wrap gap-1">
+                    <ActionButton action={toggleSpace.bind(null, d.id)}>{d.hidden ? "Unhide" : "Hide"}</ActionButton>
+                    {i > 0 && <ActionButton action={moveSpace.bind(null, d.id, -1)}>↑</ActionButton>}
+                    {i < spaces.length - 1 && <ActionButton action={moveSpace.bind(null, d.id, 1)}>↓</ActionButton>}
+                    <ActionButton variant="danger" confirm={`Remove ${d.name}?`} action={deleteSpace.bind(null, d.id)}>Remove</ActionButton>
+                  </div>
+                )}
+              </div>
+              {manage && <div className="mt-3"><Disclosure summary="Edit"><AdminForm action={saveSpace}><DirectorateFields d={d} /></AdminForm></Disclosure></div>}
+            </li>
+          ))}
+        </ol>
+      </section>
 
       <Card title="Header asset" className="mb-10">
         <p className="mb-4 text-sm text-muted">

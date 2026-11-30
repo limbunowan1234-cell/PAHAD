@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { Cinzel } from "next/font/google";
+import { DirectorateShowcase } from "@/components/landing/DirectorateShowcase";
+import { getDirectorates } from "@/lib/data";
 import Image from "next/image";
 import { ecosystem, workAreas } from "@/lib/content";
 import { site } from "@/lib/site";
@@ -13,7 +16,10 @@ export const metadata: Metadata = pageMetadata({
   path: "/about",
 });
 
-export default function AboutPage() {
+const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: ["600", "700", "800", "900"], display: "swap" });
+
+export default async function AboutPage() {
+  const directorates = (await getDirectorates()).filter((d) => !d.hidden);
   return (
     <>
       <PageHero
@@ -39,6 +45,11 @@ export default function AboutPage() {
           </p>
         </div>
       </section>
+
+      {/* The six directorates as a book (Admin → Home Page → Directorates book) */}
+      <div className={cinzel.variable}>
+        <DirectorateShowcase items={directorates} explore={{ kicker: "Six directorates · One Himalayan framework", title: "Our six directorates" }} />
+      </div>
 
       <section className="bg-sand py-20 lg:py-24">
         <div className="container-page grid items-center gap-12 lg:grid-cols-2">

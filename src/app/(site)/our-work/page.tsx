@@ -67,7 +67,7 @@ export default function OurWorkPage() {
           />
           <div className="mt-8 flex flex-wrap gap-6">
             <TextLink href="/programmes">See our programmes</TextLink>
-            <TextLink href="/knowledge">Knowledge & research</TextLink>
+            <TextLink href="/tatwa">Knowledge & research (TATWA)</TextLink>
           </div>
         </div>
       </section>
