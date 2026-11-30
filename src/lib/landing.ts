@@ -293,3 +293,35 @@ export function parseAsset(value: string | undefined | null): HeaderAsset {
     return NO_ASSET;
   }
 }
+
+// ------------------------------------------------------------------ landing categories (cards under the Hero)
+export const CATEGORIES_SETTING = "landing:categories";
+export const MAX_CATEGORIES = 12;
+export type LandingCategory = { id: string; title: string; label: string; summary: string; image: string; href: string; action: string; hidden: boolean };
+
+export const DEFAULT_CATEGORIES: LandingCategory[] = [
+  { id: "events", title: "Events", label: "Gatherings & workshops", summary: "Meetings, workshops, cultural programmes and volunteer days.", image: "/images/naksha-2.jpg", href: "/events", action: "See events", hidden: false },
+  { id: "frame", title: "FRAME", label: "Films, music & media", summary: "Films, music videos, documentaries and stories from the hills.", image: "/images/kanchenjunga-gaurav.jpg", href: "/frame", action: "Watch", hidden: false },
+  { id: "tatwa", title: "TATWA", label: "Articles, poetry & research", summary: "Every article, poem, study and resource PAHAD publishes.", image: "/images/heritage-statue.png", href: "/tatwa", action: "Read", hidden: false },
+  { id: "news", title: "News & Stories", label: "From the hills", summary: "Announcements, community stories and local news.", image: "/images/naksha-3.jpg", href: "/news", action: "Read news", hidden: false },
+  { id: "plus", title: "PAHAD+ App", label: "Community app", summary: "Events, places to roam, local businesses, alerts and jobs, on your phone.", image: "/images/hills-mural.jpg", href: "/plus", action: "Open the app", hidden: false },
+  { id: "involved", title: "Get Involved", label: "Volunteer & join", summary: "Volunteer, share an idea, send news or become a member.", image: "/images/busking-old-age-home.jpg", href: "/get-involved", action: "Take part", hidden: false },
+];
+
+export function sanitizeCategory(input: unknown): LandingCategory | null {
+  if (!input || typeof input !== "object") return null;
+  const r = input as Record<string, unknown>;
+  const id = text(r.id, 60), title = text(r.title, 60), href = cleanHref(r.href);
+  if (!id || !title || !href) return null;
+  return { id, title, href, label: text(r.label, 60), summary: text(r.summary, 200), image: cleanImage(r.image), action: text(r.action, 30) || "Open", hidden: r.hidden === true };
+}
+
+export function parseCategories(value: string | undefined | null): LandingCategory[] {
+  if (!value) return DEFAULT_CATEGORIES;
+  try {
+    const list = JSON.parse(value);
+    return Array.isArray(list) ? list.map(sanitizeCategory).filter((c): c is LandingCategory => Boolean(c)).slice(0, MAX_CATEGORIES) : DEFAULT_CATEGORIES;
+  } catch {
+    return DEFAULT_CATEGORIES;
+  }
+}

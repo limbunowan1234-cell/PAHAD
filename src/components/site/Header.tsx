@@ -56,49 +56,10 @@ export function HeaderView({ pathname, menu = nav, languages = false }: { pathna
           <Image src="/images/emblem.png" alt="" width={48} height={48} className="h-12 w-12" loading="eager" />
           <span className="leading-tight">
             <span className="block font-display text-xl font-semibold tracking-wide text-teal">PAHAD</span>
-            <span className="hidden text-[11px] font-medium uppercase tracking-[0.14em] text-muted sm:block lg:hidden xl:block">People · Knowledge · Action</span>
+            <span className="hidden text-[11px] font-medium uppercase tracking-[0.14em] text-muted sm:block">People · Knowledge · Action</span>
           </span>
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-0.5 lg:flex xl:gap-1">
-          {menu.map((group) =>
-            group.items ? (
-              <div key={group.label} className="group relative">
-                <Link
-                  href={group.href}
-                  className={cn(
-                    "flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-2 text-sm xl:px-3.5 xl:text-[15px] font-medium transition-colors hover:bg-sand hover:text-teal",
-                    isActive(group.href, group.items) ? "text-teal" : "text-ink",
-                  )}
-                >
-                  {group.label}
-                  <ChevronDown className="h-4 w-4 transition-transform group-hover:rotate-180 group-focus-within:rotate-180" aria-hidden />
-                </Link>
-                <div className="invisible absolute left-1/2 top-full w-80 -translate-x-1/2 pt-2 opacity-0 transition-all group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
-                  <div className="rounded-2xl border border-line bg-white p-2 shadow-xl">
-                    {group.items.map((item) => (
-                      <Link key={item.href} href={item.href} className="block rounded-xl px-4 py-3 hover:bg-sand">
-                        <span className="block text-sm font-semibold text-teal">{item.label}</span>
-                        {item.description && <span className="mt-0.5 block text-sm text-muted">{item.description}</span>}
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ) : (
-              <Link
-                key={group.label}
-                href={group.href}
-                className={cn(
-                  "whitespace-nowrap rounded-full px-2 py-2 text-sm xl:px-3.5 xl:text-[15px] font-medium transition-colors hover:bg-sand hover:text-teal",
-                  isActive(group.href) ? "text-teal" : "text-ink",
-                )}
-              >
-                {group.label}
-              </Link>
-            ),
-          )}
-        </nav>
 
         <div className="flex items-center gap-2">
           {languages && <LanguageSwitch className="hidden !px-2.5 xl:inline-flex" />}
@@ -121,7 +82,7 @@ export function HeaderView({ pathname, menu = nav, languages = false }: { pathna
           </button>
           <button
             type="button"
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-teal hover:bg-sand lg:hidden"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-teal hover:bg-sand"
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? "Close menu" : "Open menu"}
@@ -141,9 +102,12 @@ export function HeaderView({ pathname, menu = nav, languages = false }: { pathna
         // The header's backdrop-blur makes it the containing block for positioned
         // children, so `fixed … bottom-0` would collapse to the header's height.
         // Size the panel from the viewport explicitly instead.
+        <>
+        {/* Wider screens: the menu is a side panel over a dimmed page; tap outside to close. */}
+        <div className="absolute inset-x-0 top-full hidden h-[calc(100dvh-72px)] bg-black/35 sm:block" onClick={() => setOpen(false)} aria-hidden />
         <div
           id="mobile-menu"
-          className="absolute inset-x-0 top-full h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border-t border-line bg-white lg:hidden"
+          className="absolute right-0 top-full h-[calc(100dvh-72px)] w-full overflow-y-auto overscroll-contain border-t border-line bg-white sm:w-[420px] sm:border-l sm:shadow-2xl"
         >
           <nav aria-label="Mobile" className="container-page py-4">
             <SearchForm id="mobile-search" className="mb-2" />
@@ -154,7 +118,7 @@ export function HeaderView({ pathname, menu = nav, languages = false }: { pathna
                   <>
                     <button
                       type="button"
-                      className="flex w-full items-center justify-between py-4 text-left text-lg font-semibold text-teal"
+                      className={cn("flex w-full items-center justify-between py-4 text-left text-lg font-semibold text-teal", isActive(group.href, group.items) && "text-coral-700")}
                       aria-expanded={openGroup === group.label}
                       onClick={() => setOpenGroup(openGroup === group.label ? null : group.label)}
                     >
@@ -164,7 +128,7 @@ export function HeaderView({ pathname, menu = nav, languages = false }: { pathna
                     {openGroup === group.label && (
                       <div className="pb-3">
                         {group.items.map((item) => (
-                          <Link key={item.href} href={item.href} onClick={() => setOpen(false)} className="block rounded-lg px-3 py-2.5 text-ink hover:bg-sand">
+                          <Link key={item.href} href={item.href} onClick={() => setOpen(false)} aria-current={isActive(item.href) ? "page" : undefined} className={cn("block rounded-lg px-3 py-2.5 text-ink hover:bg-sand", isActive(item.href) && "bg-sand font-semibold text-teal")}>
                             {item.label}
                           </Link>
                         ))}
@@ -172,7 +136,7 @@ export function HeaderView({ pathname, menu = nav, languages = false }: { pathna
                     )}
                   </>
                 ) : (
-                  <Link href={group.href} onClick={() => setOpen(false)} className="block py-4 text-lg font-semibold text-teal">
+                  <Link href={group.href} onClick={() => setOpen(false)} aria-current={isActive(group.href) ? "page" : undefined} className={cn("block py-4 text-lg font-semibold text-teal", isActive(group.href) && "text-coral-700")}>
                     {group.label}
                   </Link>
                 )}
@@ -197,6 +161,7 @@ export function HeaderView({ pathname, menu = nav, languages = false }: { pathna
             </a>
           </nav>
         </div>
+        </>
       )}
     </header>
   );

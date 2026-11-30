@@ -6,6 +6,7 @@ import { fileFrom, guarded, log, now, str, type ActionState } from "@/lib/admin-
 import { safeUrl, toImageUrl } from "@/lib/drive";
 import { cleanHref } from "@/lib/menu";
 import {
+  CATEGORIES_SETTING, DEFAULT_CATEGORIES, MAX_CATEGORIES, parseCategories, sanitizeCategory, type LandingCategory,
   ASSET_SETTING, DEFAULT_DIRECTORATES, DIRECTORATES_SETTING, EXPLORE_SETTING, FOOTER_SETTING, HERO, MAX_ASSET_HTML, MAX_DIRECTORATES, parseAsset, parseDirectorates,
   parseFooterLines, parseSlides, parseVideoLink, sanitizeDirectorate, sanitizeSlide, SLIDES_SETTING, type Directorate, type LandingSlide,
 } from "@/lib/landing";
@@ -223,5 +224,71 @@ export async function saveHeaderAsset(_prev: ActionState, fd: FormData): Promise
     await put(user, ASSET_SETTING, JSON.stringify(asset));
     await log(user, "updated", "home page", "", `Header asset: ${asset.mode}`);
     return asset.mode === "none" ? "Header asset removed." : "Header asset saved.";
+  });
+}
+
+// ------------------------------------------------------------------ landing categories (cards under the Hero)
+const loadCategories = async () => parseCategories((await db.get("settings", CATEGORIES_SETTING))?.value);
+const saveCategories = (user: PublicUser, list: LandingCategory[]) => put(user, CATEGORIES_SETTING, JSON.stringify(list));
+
+export async function saveCategory(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    const list = await loadCategories();
+    const id = str(fd, "id", 60);
+    const existing = id ? list.find((c) => c.id === id) : undefined;
+    if (id && !existing) throw new Error("This category no longer exists.");
+    if (!existing && list.length >= MAX_CATEGORIES) throw new Error(`At most ${MAX_CATEGORIES} categories. Remove one first.`);
+    const cat = sanitizeCategory({
+      id: existing?.id ?? newId(),
+      title: str(fd, "title", 60), label: str(fd, "label", 60), summary: str(fd, "summary", 200),
+      href: str(fd, "href", 300), action: str(fd, "action", 30),
+      image: await imageFrom(fd, "image_file", "image_link", "image"),
+      hidden: fd.get("hidden") === "on",
+    });
+    if (!cat) throw new Error("Give the category a title and a link (a page on this site such as /events, or an https address).");
+    await saveCategories(user, existing ? list.map((c) => (c.id === cat.id ? cat : c)) : [...list, cat]);
+    await log(user, existing ? "updated" : "added", "home category", cat.id, cat.title);
+    return existing ? `${cat.title} saved.` : `${cat.title} added.`;
+  });
+}
+
+export async function deleteCategory(id: string): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    const list = await loadCategories();
+    const c = list.find((x) => x.id === id);
+    if (!c) throw new Error("This category no longer exists.");
+    await saveCategories(user, list.filter((x) => x.id !== id));
+    await log(user, "deleted", "home category", id, c.title);
+    return `${c.title} removed.`;
+  });
+}
+
+export async function toggleCategory(id: string): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    const list = await loadCategories();
+    const c = list.find((x) => x.id === id);
+    if (!c) throw new Error("This category no longer exists.");
+    await saveCategories(user, list.map((x) => (x.id === id ? { ...x, hidden: !x.hidden } : x)));
+    return c.hidden ? `${c.title} shown.` : `${c.title} hidden.`;
+  });
+}
+
+export async function moveCategory(id: string, dir: -1 | 1): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    const list = await loadCategories();
+    const i = list.findIndex((x) => x.id === id);
+    const j = i + dir;
+    if (i < 0 || j < 0 || j >= list.length) return "Already in place.";
+    [list[i], list[j]] = [list[j], list[i]];
+    await saveCategories(user, list);
+    return "Order saved.";
+  });
+}
+
+export async function resetCategories(): Promise<ActionState> {
+  return guarded("landing.manage", async (user) => {
+    await saveCategories(user, DEFAULT_CATEGORIES);
+    await log(user, "reset", "home categories", "", "Back to the built-in categories");
+    return "Categories reset to the built-in list.";
   });
 }

@@ -3,10 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import { Search, UserRound } from "lucide-react";
-import type { Directorate, ExploreText, FooterLink, HeaderAsset, LandingSlide } from "@/lib/landing";
+import { useEffect, useRef, useState } from "react";
+import { ChevronDown, Search, UserRound, X } from "lucide-react";
+import type { NavGroup } from "@/lib/site";
+import type { Directorate, LandingCategory, ExploreText, FooterLink, HeaderAsset, LandingSlide } from "@/lib/landing";
 import { DirectorateShowcase } from "./DirectorateShowcase";
+import { LandingCategories } from "./LandingCategories";
 import { HeroCarousel } from "./HeroCarousel";
 import s from "./landing.module.css";
 
@@ -16,6 +18,8 @@ type Props = {
   slides: LandingSlide[];
   renderedAt: number;
   directorates: Directorate[];
+  categories: LandingCategory[];
+  menu: NavGroup[];
   explore: ExploreText;
   footerLinks: FooterLink[];
   asset: HeaderAsset;
@@ -23,12 +27,23 @@ type Props = {
 };
 
 /** The home page: crest banner, menu, Hero carousel, the directorate showcase and the footer. All managed in Admin → Home Page. */
-export function Landing({ slides, renderedAt, directorates, explore, footerLinks, asset, fullName }: Props) {
+export function Landing({ slides, renderedAt, directorates, categories, menu, explore, footerLinks, asset, fullName }: Props) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
+
+  // Escape closes the menu; the page doesn't scroll behind it.
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [menuOpen]);
 
   const search = () => {
     if (!searchOpen) { setSearchOpen(true); setTimeout(() => searchRef.current?.focus(), 50); return; }
@@ -62,12 +77,6 @@ export function Landing({ slides, renderedAt, directorates, explore, footerLinks
             <span className={s["hamburger-lines"]} aria-hidden><span /><span /><span /></span>
             <span>Menu</span>
           </button>
-          <div className={cx(s["nav-categories"], menuOpen && s["mobile-open"])} id="landing-nav">
-            {directorates.map((d) => (
-              <Link key={d.id} href={d.href} className={s["nav-cat-btn"]} onClick={() => setMenuOpen(false)}>{d.name}</Link>
-            ))}
-            <Link href="/events" className={s["nav-cat-btn"]} onClick={() => setMenuOpen(false)}>Events</Link>
-          </div>
           <div className={s["nav-tools"]}>
             <form className={cx(s["search-box"], searchOpen && s.open)} role="search" action="/search" onSubmit={(e) => { e.preventDefault(); search(); }}>
               <input ref={searchRef} type="search" name="q" className={s["search-input"]} value={query} onChange={(e) => setQuery(e.target.value)}
@@ -79,10 +88,45 @@ export function Landing({ slides, renderedAt, directorates, explore, footerLinks
         </div>
       </nav>
 
+      {/* The menu (Admin → Pages), the same on phones, tablets and computers: a drawer, so the header stays clean. */}
+      {menuOpen && (
+        <div className={s["drawer-backdrop"]} onClick={(e) => { if (e.target === e.currentTarget) setMenuOpen(false); }}>
+          <nav id="landing-nav" className={s.drawer} aria-label="Menu">
+            <div className={s["drawer-head"]}>
+              <span>Menu</span>
+              <button type="button" className={s["drawer-close"]} onClick={() => setMenuOpen(false)} aria-label="Close menu"><X size={20} /></button>
+            </div>
+            <ul className={s["drawer-list"]}>
+              {menu.map((g) => (
+                <li key={g.label}>
+                  {g.items?.length ? (
+                    <>
+                      <button type="button" className={s["drawer-group"]} aria-expanded={openGroup === g.label} onClick={() => setOpenGroup(openGroup === g.label ? null : g.label)}>
+                        {g.label}<ChevronDown size={18} className={cx(s.chev, openGroup === g.label && s["chev-open"])} aria-hidden />
+                      </button>
+                      {openGroup === g.label && (
+                        <ul className={s["drawer-items"]}>
+                          {g.items.map((it) => <li key={it.href + it.label}><Link href={it.href} onClick={() => setMenuOpen(false)}>{it.label}</Link></li>)}
+                        </ul>
+                      )}
+                    </>
+                  ) : (
+                    <Link href={g.href} className={s["drawer-group"]} onClick={() => setMenuOpen(false)}>{g.label}</Link>
+                  )}
+                </li>
+              ))}
+            </ul>
+            <Link href="/admin/login" className={s["drawer-login"]} onClick={() => setMenuOpen(false)}><UserRound size={16} aria-hidden /> Dashboard login</Link>
+          </nav>
+        </div>
+      )}
+
       <main id="main">
         <h1 className={s["sr-only"]}>PAHAD: {fullName}</h1>
         {/* Hero: Super Admin slides (Admin → Home Page), a new one every 4 seconds */}
         <HeroCarousel slides={slides} renderedAt={renderedAt} />
+        {/* Categories (Admin → Home Page): Events, FRAME, TATWA… */}
+        <LandingCategories items={categories} />
         {/* The directorates (Admin → Home Page) */}
         <DirectorateShowcase items={directorates} explore={explore} />
       </main>
