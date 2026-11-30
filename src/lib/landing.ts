@@ -234,7 +234,10 @@ export const DEFAULT_EXPLORE: ExploreText = { kicker: "Where would you like to g
 export function parseExplore(value: string | undefined | null): ExploreText {
   try {
     const v = JSON.parse(value || "{}") as Record<string, unknown>;
-    return { kicker: text(v.kicker, 80) || DEFAULT_EXPLORE.kicker, title: text(v.title, 100) || DEFAULT_EXPLORE.title };
+    // This heading now sits above the categories. Wording saved back when it introduced the directorates
+    // ("Six directorates", "Choose a directorate to explore") falls back to the categories heading.
+    const keep = (s: string) => (/directorate/i.test(s) ? "" : s);
+    return { kicker: keep(text(v.kicker, 80)) || DEFAULT_EXPLORE.kicker, title: keep(text(v.title, 100)) || DEFAULT_EXPLORE.title };
   } catch {
     return DEFAULT_EXPLORE;
   }
