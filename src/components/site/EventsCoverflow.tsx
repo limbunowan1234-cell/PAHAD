@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { HomeMark } from "./HomeMark";
 import s from "./events.module.css";
 
 export type StageEvent = {
@@ -114,10 +115,11 @@ export function EventsCoverflow({ events, eyebrow, title }: { events: StageEvent
       <div className={s.glow} style={{ background: `radial-gradient(circle at 50% 42%, ${glow[1]} 0%, ${glow[0]} 38%, transparent 68%)` }} aria-hidden />
       <div className={s.inner}>
         <div className={s.top}>
+          <span className={s.brandGroup}><HomeMark dark /><span className={s.divider} aria-hidden />
           <span className={s.brand}>
             <svg viewBox="0 0 40 40" aria-hidden><rect width="40" height="40" rx="10" fill="#164d58" /><path d="M6 31 L16 17 L22 25 L27 19 L34 31Z" fill="#f6f3ec" /><circle cx="29" cy="11" r="4" fill="#f2a93b" /></svg>
             <span><strong>{eyebrow || "PAHAD"}</strong><em>{title}</em></span>
-          </span>
+          </span></span>
           <Link href="/get-involved" className={s.propose}>Propose an event</Link>
         </div>
 
