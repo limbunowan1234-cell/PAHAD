@@ -1,5 +1,6 @@
 import { Footer } from "@/components/site/Footer";
 import { Suspense } from "react";
+import { SessionBar } from "@/components/site/SessionBar";
 import { Header, HeaderView } from "@/components/site/Header";
 import { getFilmsPage, getLanguageSwitchOn, getMenu } from "@/lib/data";
 import { visibleMenu } from "@/lib/menu";
@@ -26,6 +27,9 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
         Skip to content
       </a>
+      <Suspense fallback={null}>
+        <SessionBar />
+      </Suspense>
       <Suspense fallback={<HeaderView pathname="" />}>
         <SiteHeader />
       </Suspense>

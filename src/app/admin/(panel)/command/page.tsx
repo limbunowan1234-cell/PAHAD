@@ -105,7 +105,7 @@ export default async function CommandCentre() {
                 <tbody className="divide-y divide-line">
                   {directorates.map((d) => (
                     <tr key={d.id}>
-                      <td className="py-2.5 pr-3 font-semibold text-ink">{d.name} {!d.active && <Badge>Off</Badge>}</td>
+                      <td className="py-2.5 pr-3 font-semibold text-ink">{d.name} <Badge tone={d.orgWide ? "teal" : "grey"}>{d.orgWide ? "L2A" : "L2B"}</Badge> {!d.active && <Badge>Off</Badge>}</td>
                       <td className="pr-3">{d.head || <span className="text-red-700">Vacant</span>}</td>
                       <td className="pr-3 text-right">{d.departments}</td>
                       <td className="pr-3 text-right">{d.programmes}</td>

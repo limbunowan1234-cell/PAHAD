@@ -1,6 +1,6 @@
 import "server-only";
 import { db } from "./db";
-import { directorateOf, GEO_KINDS, inScope, makeStructure, roleInfo, within, type Structure } from "./permissions";
+import { directorateOf, GEO_KINDS, inScope, makeStructure, roleInfo, within, type Structure, hasOrgWideAccess } from "./permissions";
 import type { PublicUser, Role } from "./types";
 
 /** Fresh structure for admin pages and actions (never cached). */
@@ -45,7 +45,7 @@ export function recordScope(s: Structure, user: PublicUser, fd: FormData) {
 export function pickableUnits(s: Structure, user: PublicUser) {
   const scope = roleInfo(user.role).scope ? (roleInfo(user.role).scope === "directorate" ? user.directorate : user.unit) : "";
   const org = s.units.filter((u) => ["directorate", "department", "programme"].includes(u.kind));
-  if (!roleInfo(user.role).scope) return org;
+  if (!roleInfo(user.role).scope || hasOrgWideAccess(s, user)) return org;
   const path = new Set<string>();
   for (let cur = s.byId.get(scope); cur; cur = cur.parent_id ? s.byId.get(cur.parent_id) : undefined) path.add(cur.id);
   return org.filter((u) => path.has(u.id) || within(s, u.id, scope));

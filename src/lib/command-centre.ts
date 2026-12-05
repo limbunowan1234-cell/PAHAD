@@ -10,7 +10,7 @@ export type Indicator = { key: string; label: string; value: number; detail: str
 export type Attention = { level: "high" | "normal"; text: string; href: string };
 export type ActivityItem = { id: string; group: string; who: string; text: string; at: string };
 export type Office = { role: Role; code: string; label: string; holders: string[]; seats: number };
-export type DirectorateRow = { id: string; name: string; active: boolean; head: string; departments: number; programmes: number; projectsActive: number; projectsDone: number; members: number; published: number };
+export type DirectorateRow = { id: string; name: string; active: boolean; orgWide: boolean; head: string; departments: number; programmes: number; projectsActive: number; projectsDone: number; members: number; published: number };
 
 /** Activity log entities grouped the way the command centre reads them. */
 const GROUPS: { group: string; test: (entity: string, action: string) => boolean }[] = [
@@ -88,7 +88,7 @@ export async function getCommandCentre() {
     const projs = under(d.id, "project").concat(units.filter((u) => u.kind === "project" && under(d.id, "programme").some((p) => p.id === u.parent_id)));
     const uniq = [...new Map(projs.map((p) => [p.id, p])).values()];
     return {
-      id: d.id, name: d.name, active: d.active,
+      id: d.id, name: d.name, active: d.active, orgWide: d.access === "full",
       head: active.filter((u) => u.role === "directorate_head" && u.directorate === d.id).map((u) => u.name).join(", "),
       departments: under(d.id, "department").length,
       programmes: under(d.id, "programme").length,

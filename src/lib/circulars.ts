@@ -9,7 +9,7 @@ export const AUDIENCE: Record<CircularAudience, string> = {
 };
 const GB: Role[] = ["super_admin", "general_secretary", "joint_secretary", "treasurer", "gb_member"];
 const EXEC: Role[] = ["admin", "executive_secretary", "record_officer", "sysadmin"];
-const RECORD_KEEPERS: Role[] = ["super_admin", "general_secretary", "joint_secretary", "record_officer", "sysadmin"];
+const RECORD_KEEPERS: Role[] = ["super_admin", "general_secretary", "joint_secretary", "admin", "record_officer", "sysadmin"]; // admin = SL Secretariat (CED)
 
 /** Record keepers see every circular; others see those addressed to them (and to their area). */
 export function canSeeCircular(s: Structure, user: PublicUser, memberGeo: string, c: Circular) {

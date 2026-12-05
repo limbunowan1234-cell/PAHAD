@@ -29,6 +29,8 @@ export type Unit = {
   active: boolean;
   /** Projects: active, completed or archived. */
   status: string;
+  /** Directorates: "full" = L2A organisation-wide access for its Managing Director; "" = L2B, own directorate only. */
+  access: string;
   sort: number;
   created_at: string;
 };

@@ -57,7 +57,7 @@ export const SCHEMA: Record<TableName, Record<string, ColType>> = {
     id: "text", actor_id: "text", actor_name: "text", action: "text", entity: "text",
     entity_id: "text", summary: "text", details: "text", directorate: "text", created_at: "text",
   },
-  units: { id: "text", kind: "text", name: "text", parent_id: "text", active: "bool", status: "text", sort: "int", created_at: "text" },
+  units: { id: "text", kind: "text", name: "text", parent_id: "text", active: "bool", status: "text", access: "text", sort: "int", created_at: "text" },
   notifications: { id: "text", user_id: "text", message: "text", link: "text", read: "bool", created_at: "text" },
   finance: {
     id: "text", entry_no: "text", type: "text", amount: "text", entry_date: "text", description: "text",

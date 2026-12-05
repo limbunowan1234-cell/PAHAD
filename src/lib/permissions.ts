@@ -245,18 +245,27 @@ export function scopeUnit(user: Pick<PublicUser, "role" | "directorate" | "unit"
   return null;
 }
 
+/**
+ * L2A / L2B directorates (roles chart): the Super Admin marks some directorates L2A, "organisation-wide access".
+ * The Managing Director of an L2A directorate sees and acts across every directorate; L2B (the default) keeps
+ * them to their own directorate.
+ */
+export const isOrgWideDirectorate = (s: Structure, id: string | null | undefined) => Boolean(id) && s.byId.get(id!)?.kind === "directorate" && s.byId.get(id!)?.access === "full";
+export const hasOrgWideAccess = (s: Structure, user: Pick<PublicUser, "role" | "directorate">) => user.role === "directorate_head" && isOrgWideDirectorate(s, user.directorate);
+
 /** Can this person act on a record that belongs to this directorate / unit? */
 export function inScope(s: Structure, user: Pick<PublicUser, "role" | "directorate" | "unit">, rec: { directorate?: string; unit?: string }) {
   const scope = scopeUnit(user);
   if (scope === null) return true;
+  if (hasOrgWideAccess(s, user)) return true;
   if (scope === "∅") return false;
   return rec.directorate === scope || within(s, rec.unit, scope);
 }
 
 /** Geographical supervision: a person tagged to a District/Subdivision/Block sees records inside it. */
 const GLOBAL_GEO: Role[] = [P, GS, JS, TR, GB, C, ES, RO];
-export function inGeoScope(s: Structure, user: Pick<PublicUser, "role" | "geo">, recGeo: string | null | undefined) {
-  if (GLOBAL_GEO.includes(user.role) || !user.geo) return true;
+export function inGeoScope(s: Structure, user: Pick<PublicUser, "role" | "geo" | "directorate">, recGeo: string | null | undefined) {
+  if (GLOBAL_GEO.includes(user.role) || !user.geo || hasOrgWideAccess(s, user)) return true;
   return within(s, recGeo, user.geo);
 }
 
@@ -279,7 +288,7 @@ export function canManageUnit(s: Structure, user: Pick<PublicUser, "role" | "dir
   if (can(user.role, "structure.manage")) return true;
   if (!can(user.role, "structure.manage_own")) return false;
   const r = roleInfo(user.role);
-  if (r.scope === "directorate") return kind === "department" && parentId === user.directorate;
+  if (r.scope === "directorate") return kind === "department" && (parentId === user.directorate || (hasOrgWideAccess(s, user) && s.byId.get(parentId)?.kind === "directorate"));
   if (r.scope === "department") return kind === "programme" && parentId === user.unit;
   if (r.scope === "programme") return kind === "project" && parentId === user.unit;
   return false;

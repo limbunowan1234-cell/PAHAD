@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { removeUnit, saveUnit, setProjectStatus, setUnitActive } from "../../structure-actions";
+import { removeUnit, saveUnit, setDirectorateAccess, setProjectStatus, setUnitActive } from "../../structure-actions";
 import { ActionButton, AdminForm, Disclosure } from "@/components/admin/client";
 import { Badge, Card, Notice, PageHeader } from "@/components/admin/ui";
 import { requireUser } from "@/lib/auth/session";
@@ -36,6 +36,7 @@ function UnitRow({ s, unit, user, depth }: { s: Structure; unit: Unit; user: Pub
         <Badge tone={unit.kind === "directorate" || unit.kind === "district" ? "teal" : "grey"}>{UNIT_LABEL[unit.kind]}</Badge>
         <span className="font-medium text-ink">{unit.name}</span>
         {!unit.active && <Badge tone="amber">OFF</Badge>}
+        {unit.kind === "directorate" && (unit.access === "full" ? <Badge tone="teal">L2A · Organisation-wide</Badge> : <Badge>L2B · Own directorate</Badge>)}
         {unit.kind === "project" && unit.status !== "active" && <Badge tone={unit.status === "completed" ? "green" : "grey"}>{unit.status}</Badge>}
         <span className="flex-1" />
         {manage && (
@@ -107,6 +108,21 @@ export default async function StructurePage() {
               {directorates.map((d) => (
                 <ActionButton key={d.id} variant={d.active ? "primary" : "ghost"} action={setUnitActive.bind(null, d.id, !d.active)}>
                   {d.active ? "☑" : "☐"} {d.name}
+                </ActionButton>
+              ))}
+            </div>
+          </div>
+        )}
+        {full && (
+          <div className="mb-4 rounded-xl bg-sand p-4">
+            <p className="mb-2 text-sm text-muted">
+              <strong className="text-ink">Access level (L2A / L2B).</strong> L2A directorates have organisation-wide access: their Managing Director can see and act across all directorates.
+              L2B directorates (the default) work within their own directorate only. Tap to switch.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {directorates.map((d) => (
+                <ActionButton key={d.id} variant={d.access === "full" ? "primary" : "ghost"} action={setDirectorateAccess.bind(null, d.id, d.access !== "full")}>
+                  {d.access === "full" ? "L2A" : "L2B"} · {d.name}
                 </ActionButton>
               ))}
             </div>

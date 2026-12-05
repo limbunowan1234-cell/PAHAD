@@ -13,7 +13,7 @@ export const DEFAULT_DIRECTORATES: { id: string; name: string }[] = [
 ];
 export function seedUnits(): Unit[] {
   return DEFAULT_DIRECTORATES.map((d, i) => ({
-    id: d.id, kind: "directorate", name: d.name, parent_id: "", active: true, status: "", sort: i + 1, created_at: new Date(Date.UTC(2026, 10, 1, 0, 0, i)).toISOString(),
+    id: d.id, kind: "directorate", name: d.name, parent_id: "", active: true, status: "", access: "", sort: i + 1, created_at: new Date(Date.UTC(2026, 10, 1, 0, 0, i)).toISOString(),
   }));
 }
 
