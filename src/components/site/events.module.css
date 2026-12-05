@@ -12,10 +12,9 @@
 .brandGroup { display: inline-flex; align-items: center; gap: 14px; }
 .divider { width: 1px; height: 26px; background: rgba(255,255,255,.22); }
 .brand { display: inline-flex; align-items: center; gap: 10px; }
-.brand svg { width: 38px; height: 38px; }
-.brand strong { font-size: 1.05rem; font-weight: 800; }
-.brand strong::after { content: "+"; color: var(--gold); }
-.brand em { margin-left: 10px; font-style: normal; color: var(--mute); font-size: 0.85rem; }
+.brandIcon { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: #164d58; color: var(--gold); }
+.brandTitle { font-size: 1.05rem; font-weight: 800; white-space: nowrap; }
+.short { display: none; }
 .propose { padding: 9px 16px; border: 1px solid rgba(255,255,255,.22); border-radius: 999px; background: rgba(13,47,54,.7); color: var(--ink); font-size: 0.82rem; font-weight: 700; text-decoration: none; transition: border-color .2s, background .2s; }
 .propose:hover { border-color: var(--gold); }
 
@@ -65,8 +64,22 @@
 .cta { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: min(420px, 100%); margin-top: 16px; padding: 15px 24px; border: 0; border-radius: 14px; background: var(--gold); color: var(--gold-text) !important; font-size: 1rem; font-weight: 800; text-decoration: none; transition: filter .2s; }
 .cta:hover { filter: brightness(1.06); }
 
+/* No upcoming events: a short, friendly panel instead of an empty carousel. */
+.none { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 56px 8px 24px; }
+.noneIcon { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 18px; background: rgba(242,169,59,.14); color: var(--gold); }
+.none h3 { margin: 18px 0 0; font-size: clamp(1.4rem, 3vw, 1.9rem); font-weight: 800; }
+.none p { margin: 10px 0 0; max-width: 520px; color: var(--mute); line-height: 1.6; }
+.noneActions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; width: 100%; margin-top: 8px; }
+.noneActions .cta { width: auto; }
+.ghost { display: inline-flex; align-items: center; margin-top: 16px; padding: 15px 22px; border: 1px solid rgba(255,255,255,.25); border-radius: 14px; color: var(--ink) !important; font-weight: 700; text-decoration: none; }
+.ghost:hover { border-color: var(--gold); color: var(--gold) !important; }
+
 @media (max-width: 640px) {
-  .brand em { display: none; }
+  .long { display: none; }
+  .short { display: inline; }
+  .propose { white-space: nowrap; }
+  .brandGroup { gap: 10px; }
+  .brandTitle { font-size: 0.95rem; }
   .arrow { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { .card, .glow { transition: none; } }
