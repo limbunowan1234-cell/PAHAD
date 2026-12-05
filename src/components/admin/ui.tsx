@@ -15,7 +15,7 @@ export function PageHeader({ title, description, actions }: { title: string; des
 
 export function Card({ children, className, title }: { children: ReactNode; className?: string; title?: string }) {
   return (
-    <section className={cn("rounded-2xl border border-line bg-white p-5 sm:p-6", className)}>
+    <section className={cn("min-w-0 rounded-2xl border border-line bg-white p-5 sm:p-6", className)}>
       {title && <h2 className="mb-4 font-display text-xl text-teal">{title}</h2>}
       {children}
     </section>

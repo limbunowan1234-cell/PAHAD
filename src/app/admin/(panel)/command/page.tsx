@@ -25,7 +25,7 @@ export default async function CommandCentre() {
       <PageHeader title="Executive Command Centre" description="The whole institution at a glance: indicators, what needs attention, recent decisions, governance and the directorates. Figures come live from the dashboard's own records." />
 
       <h2 className="mb-3 font-display text-xl text-teal">Institutional indicators</h2>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {indicators.map((i) => (
           <Link key={i.key} href={i.href} className="rounded-2xl border border-line bg-white p-5 hover:border-teal">
             <p className="text-xs font-bold uppercase tracking-[0.14em] text-coral-700">{i.label}</p>
