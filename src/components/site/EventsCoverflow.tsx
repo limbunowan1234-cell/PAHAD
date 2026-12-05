@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowRight, ChevronLeft, ChevronRight, Star } from "lucide-react";
+import { ArrowRight, CalendarDays, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { HomeMark } from "./HomeMark";
 import s from "./events.module.css";
 
@@ -46,7 +46,7 @@ const fmtDate = (d: string, long = false) => {
  * The Events stage: a 3D carousel of today's and upcoming events (PAHAD's own and verified PAHAD+ community events),
  * with three layouts, filters and "saved" events kept in the visitor's browser. Arranged in Admin → Events Page.
  */
-export function EventsCoverflow({ events, eyebrow, title }: { events: StageEvent[]; eyebrow: string; title: string }) {
+export function EventsCoverflow({ events, title, pastCount = 0 }: { events: StageEvent[]; eyebrow?: string; title: string; pastCount?: number }) {
   const [today, setToday] = useState("");
   const [mode, setMode] = useState<Mode>("coverflow");
   const [section, setSection] = useState<"all" | "pahad" | "community">("all");
@@ -117,12 +117,23 @@ export function EventsCoverflow({ events, eyebrow, title }: { events: StageEvent
         <div className={s.top}>
           <span className={s.brandGroup}><HomeMark dark /><span className={s.divider} aria-hidden />
           <span className={s.brand}>
-            <svg viewBox="0 0 40 40" aria-hidden><rect width="40" height="40" rx="10" fill="#164d58" /><path d="M6 31 L16 17 L22 25 L27 19 L34 31Z" fill="#f6f3ec" /><circle cx="29" cy="11" r="4" fill="#f2a93b" /></svg>
-            <span><strong>{eyebrow || "PAHAD"}</strong><em>{title}</em></span>
+            <span className={s.brandIcon} aria-hidden><CalendarDays size={20} /></span>
+            <strong className={s.brandTitle}>{title || "Events"}</strong>
           </span></span>
-          <a href="#suggest" className={s.propose}>Suggest an event</a>
+          <a href="#suggest" className={s.propose}><span className={s.long}>Suggest an event</span><span className={s.short}>Suggest</span></a>
         </div>
 
+        {events.length === 0 ? (
+          <div className={s.none}>
+            <span className={s.noneIcon} aria-hidden><CalendarDays size={26} /></span>
+            <h3>No upcoming events right now</h3>
+            <p>New PAHAD and community events appear here as soon as dates, venues and organisers are confirmed. Have an idea? Tell us.</p>
+            <div className={s.noneActions}>
+              <a href="#suggest" className={s.cta}>Suggest an event <ArrowRight size={16} aria-hidden /></a>
+              {pastCount > 0 && <a href="#past" className={s.ghost}>See past events ({pastCount})</a>}
+            </div>
+          </div>
+        ) : (<>
         <div className={s.controls}>
           <div className={s.segment} role="tablist" aria-label="Layout">
             {MODES.map(([m, label]) => <button key={m} type="button" role="tab" aria-selected={mode === m} className={cx(mode === m && s.on)} onClick={() => setMode(m)}>{label}</button>)}
@@ -204,6 +215,7 @@ export function EventsCoverflow({ events, eyebrow, title }: { events: StageEvent
             <Link href={active.href} className={s.cta}>Event details &amp; register <ArrowRight size={16} aria-hidden /></Link>
           </div>
         )}
+        </>)}
         {!active && <h2 id="events-stage-title" className="sr-only">{title}</h2>}
       </div>
     </section>

@@ -37,24 +37,43 @@ async function EventSections() {
     })),
   ].sort((a, b) => a.date.localeCompare(b.date));
 
+  const pastShown = sections.some((s) => s.key === "past");
+
   const render = (s: ModuleSection) => {
     switch (s.key) {
       case "stage":
-        return <EventsCoverflow key={s.key} events={stage} eyebrow={s.eyebrow} title={s.title} />;
+        return <EventsCoverflow key={s.key} events={stage} eyebrow={s.eyebrow} title={s.title} pastCount={pastShown ? past.length : 0} />;
       case "suggest":
         return (
           <section key={s.key} id="suggest" className="container-page scroll-mt-6 pt-16">
             <SectionHeading eyebrow={s.eyebrow} title={s.title} />
-            <div className="mt-8 max-w-3xl rounded-[var(--radius-card)] border border-line bg-white p-6 sm:p-8"><EventSuggestForm /></div>
+            <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] lg:items-start">
+              <div className="rounded-[var(--radius-card)] border border-line bg-white p-6 sm:p-8"><EventSuggestForm /></div>
+              <aside className="rounded-[var(--radius-card)] bg-sand p-6 sm:p-8">
+                <h3 className="font-display text-xl text-teal">What happens next</h3>
+                <ol className="mt-4 space-y-4 text-sm">
+                  {[
+                    ["Send your idea", "A clean-up drive, a workshop, a cultural evening: anything that brings people together."],
+                    ["PAHAD reviews it", "Our team reads every suggestion and may contact you to plan it together."],
+                    ["It appears here", "Once dates, venue and organisers are confirmed, the event is announced on this page."],
+                  ].map(([t, d], n) => (
+                    <li key={t} className="flex gap-3">
+                      <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-teal text-xs font-bold text-white">{n + 1}</span>
+                      <span><span className="block font-semibold text-ink">{t}</span><span className="text-muted">{d}</span></span>
+                    </li>
+                  ))}
+                </ol>
+              </aside>
+            </div>
           </section>
         );
       case "members":
-        return <Suspense key={s.key} fallback={null}><div className="container-page pt-12"><MembersOnlyGrid type="event" /></div></Suspense>;
+        return <Suspense key={s.key} fallback={null}><div className="container-page pt-12 empty:hidden"><MembersOnlyGrid type="event" /></div></Suspense>;
       case "featured":
-        return <div key={s.key} className="mt-12"><PageFeatures page="events" /></div>;
+        return <div key={s.key} className="mt-12 empty:hidden"><PageFeatures page="events" /></div>;
       case "past":
         return past.length ? (
-          <section key={s.key} className="container-page pt-16">
+          <section key={s.key} id="past" className="container-page scroll-mt-6 pt-16">
             <SectionHeading eyebrow={s.eyebrow} title={s.title} />
             <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">{limited(past, s).map((e) => <PostCard key={e.id} post={e} />)}</div>
           </section>
