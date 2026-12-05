@@ -17,8 +17,8 @@ const when = (iso: string) => formatDate(iso, { day: "numeric", month: "short" }
 
 function Stat({ label, value, href, tone = "teal" }: { label: string; value: number; href: string; tone?: "teal" | "coral" }) {
   return (
-    <Link href={href} className="rounded-2xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-teal hover:shadow-sm">
-      <p className={`font-display text-4xl ${tone === "coral" && value ? "text-coral-700" : "text-teal"}`}>{value}</p>
+    <Link href={href} className="rounded-2xl border border-line bg-white p-4 transition hover:-translate-y-0.5 sm:p-5 hover:border-teal hover:shadow-sm">
+      <p className={`font-display text-3xl sm:text-4xl ${tone === "coral" && value ? "text-coral-700" : "text-teal"}`}>{value}</p>
       <p className="mt-1 text-sm text-muted">{label}</p>
     </Link>
   );
@@ -50,7 +50,7 @@ export async function PresidentDesk({ user }: { user: PublicUser }) {
   const keys = ["directorates", "membership", "programmes", "projects"];
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {cc.indicators.filter((i) => keys.includes(i.key)).map((i) => <Stat key={i.key} label={`${i.label}: ${i.detail}`} value={i.value} href={i.href} />)}
       </div>
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
@@ -98,7 +98,7 @@ export async function AdminDesk({ user }: { user: PublicUser }) {
   return (
     <>
       <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-sage-100 px-3 py-1 text-sm font-semibold text-teal"><Eye className="h-4 w-4" aria-hidden /> Your view: {scopeLine}</p>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {can(user.role, "content.view") && <Stat label="Content in your view" value={mine(posts).filter((p) => p.status === "published").length} href="/admin/content" />}
         {can(user.role, "members.view") && <Stat label="Active members in your view" value={mine(members).filter((m) => m.status === "active").length} href="/admin/members" />}
         <Stat label="My open tasks" value={myTasks.length} href="/admin/tasks" tone="coral" />
@@ -143,7 +143,7 @@ export async function WebsiteDesk({ user }: { user: PublicUser }) {
   ].filter((t) => t.show);
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <Stat label="News submissions to review" value={news.length} href="/admin/news" tone="coral" />
         <Stat label="New messages" value={submissions.length} href="/admin/submissions" />
         <Stat label="Videos awaiting the President" value={videos.length} href="/admin/videos" />
@@ -201,17 +201,17 @@ export async function CreatorStudio({ user }: { user: PublicUser }) {
         </div>
       </section>
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {([["live", "Live on " + brand.name], ["review", "In review"], [writer ? "draft" : "off", writer ? "Drafts" : "Not used"], ["photos", "Photos uploaded"]] as const).map(([k, label]) => {
           const value = k === "photos" ? media.length : count(k);
           const P = k === "photos" ? null : PILL[k];
           return (
-            <div key={k} className="rounded-2xl border border-line bg-white p-5">
+            <div key={k} className="rounded-2xl border border-line bg-white p-4 sm:p-5">
               <div className="flex items-center justify-between">
                 <p className="text-sm text-muted">{label}</p>
                 {P ? <P.icon className="h-4 w-4 text-muted" aria-hidden /> : <ImageIcon className="h-4 w-4 text-muted" aria-hidden />}
               </div>
-              <p className="mt-2 font-display text-4xl text-teal">{value}</p>
+              <p className="mt-2 font-display text-3xl text-teal sm:text-4xl">{value}</p>
             </div>
           );
         })}
