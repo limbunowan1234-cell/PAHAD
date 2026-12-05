@@ -14,6 +14,8 @@ import s from "./landing.module.css";
 const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
 
 type Props = {
+  /** Members' corner, rendered on the server only for signed-in accounts. */
+  corner?: React.ReactNode;
   slides: LandingSlide[];
   renderedAt: number;
   categories: LandingCategory[];
@@ -25,7 +27,7 @@ type Props = {
 };
 
 /** The home page: crest banner, menu, Hero carousel, the categories and the footer. All managed in Admin → Home Page. */
-export function Landing({ slides, renderedAt, categories, menu, explore, footerLinks, asset, fullName }: Props) {
+export function Landing({ corner, slides, renderedAt, categories, menu, explore, footerLinks, asset, fullName }: Props) {
   const router = useRouter();
   const [menuOpen, setMenuOpen] = useState(false);
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -125,6 +127,7 @@ export function Landing({ slides, renderedAt, categories, menu, explore, footerL
         <HeroCarousel slides={slides} renderedAt={renderedAt} />
         {/* Categories (Admin → Home Page): Events, FRAME, TATWA… */}
         <LandingCategories items={categories} explore={explore} />
+        {corner}
       </main>
 
       <footer className={s["site-footer"]}>

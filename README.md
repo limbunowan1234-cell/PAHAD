@@ -21,7 +21,8 @@ Media partner: [Gorkha TV](https://gorkhatv.site) · News partner: [Khabar Darje
 | L1 C | Joint / Additional Secretary | Governing Body | Assists the General Secretary. |
 | L1 D | Treasury | Governing Body | Records and verifies finance entries (receipt required). |
 | L1 E | Additional Members of GB | Governing Body | Max 5 active. |
-| L2 E1–E3 | CED, Executive Secretary, Record Officer | Executive Body | One seat each, toggled by the President. |
+| SL | Chief Executive Director | Secretariat | Secretariat Level: records and member roll, circulars and notices, messages and tasks; coordinates active Directorates. One seat. |
+| L2 E2–E3 | Executive Secretary, Record Officer | Executive Body | One seat each, toggled by the President. |
 | L3 D0 | Managing Director | Directorate | Departments, content, members and tasks in their Directorate. |
 | L4 D1 | Department Head | Department | Programmes and work in their Department. |
 | L5-1 | Project Coordinator | Programme | Projects in their Programme: add, archive, mark completed. |
@@ -62,7 +63,7 @@ Open http://localhost:3000. With no `DATABASE_URL` set, the site uses a local fi
 |---|---|
 | `superadmin@pahad.local` | LA / L1 A Founder-Owner & President |
 | `gs@pahad.local` | L1 B General Secretary |
-| `admin@pahad.local` | L2 E1 Chief Executive Director |
+| `admin@pahad.local` | SL Chief Executive Director (Secretariat) |
 | `treasurer@pahad.local` | L1 D Treasury |
 | `director@pahad.local` | L3 D0 Managing Director (Media, Communications and Cultural Documentation) |
 | `sys@pahad.local` | SYS Website Administrator |

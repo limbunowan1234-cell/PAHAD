@@ -3,7 +3,7 @@ import type { Ballot, Poll, PollCategory, PollOption, PollReceipt, PollResultsVi
 
 export const CATEGORY: Record<PollCategory, { short: string; label: string; hint: string }> = {
   gb: { short: "GB", label: "Governing Body", hint: "L1: President, General Secretary, Joint Secretary, Treasury and Additional Members of GB" },
-  eb: { short: "EB", label: "Executive Body", hint: "L2: Chief Executive Director, Executive Secretary, Record Officer and Website Administrator" },
+  eb: { short: "EB", label: "Executive Body", hint: "SL Chief Executive Director (Secretariat), L2 Executive Secretary and Record Officer, and the Website Administrator" },
   ga: { short: "GA", label: "General Assembly", hint: "All active member accounts" },
 };
 

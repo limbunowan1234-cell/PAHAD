@@ -4,7 +4,7 @@ import { updateTag } from "next/cache";
 import { requireUser } from "@/lib/auth/session";
 import { log, now, str, type ActionState } from "@/lib/admin-helpers";
 import { db, newId } from "@/lib/db";
-import { canManageUnit, UNIT_LABEL, UNIT_PARENT } from "@/lib/permissions";
+import { can, canManageUnit, UNIT_LABEL, UNIT_PARENT } from "@/lib/permissions";
 import { loadStructure } from "@/lib/structure";
 import type { PublicUser, Unit, UnitKind } from "@/lib/types";
 
@@ -46,7 +46,7 @@ export async function saveUnit(_prev: ActionState, fd: FormData): Promise<Action
       await log(user, "renamed", UNIT_LABEL[kind].toLowerCase(), existing.id, `${existing.name} → ${name}`, { before: { name: existing.name }, after: { name } });
       return `${UNIT_LABEL[kind]} updated.`;
     }
-    const unit: Unit = { id: newId(), kind, name, parent_id, active: true, status: kind === "project" ? "active" : "", sort, created_at: now() };
+    const unit: Unit = { id: newId(), kind, name, parent_id, active: true, status: kind === "project" ? "active" : "", access: "", sort, created_at: now() };
     await db.insert("units", unit);
     await log(user, "added", UNIT_LABEL[kind].toLowerCase(), unit.id, name, { after: { kind, name, parent: s.byId.get(parent_id)?.name ?? "" } });
     return `${UNIT_LABEL[kind]} “${name}” added.`;
@@ -63,6 +63,19 @@ export async function setUnitActive(id: string, active: boolean): Promise<Action
     await db.update("units", id, { active });
     await log(user, active ? "turned on" : "turned off", UNIT_LABEL[unit.kind].toLowerCase(), id, unit.name, { before: { active: unit.active }, after: { active } });
     return `${unit.name} is now ${active ? "ON (active and visible)" : "OFF (hidden; nothing was deleted)"}.`;
+  });
+}
+
+/** L2A / L2B: the Super Admin gives a directorate organisation-wide access (L2A) or keeps it to itself (L2B). */
+export async function setDirectorateAccess(id: string, full: boolean): Promise<ActionState> {
+  return run(async (user) => {
+    if (!can(user.role, "structure.manage")) throw new Error("Only the President (Super Admin) can change a directorate's access level.");
+    const s = await loadStructure();
+    const unit = s.byId.get(id);
+    if (!unit || unit.kind !== "directorate") throw new Error("Directorate not found.");
+    await db.update("units", id, { access: full ? "full" : "" });
+    await log(user, full ? "set L2A (organisation-wide)" : "set L2B (own directorate)", "directorate", id, unit.name, { before: { access: unit.access || "" }, after: { access: full ? "full" : "" } });
+    return full ? `${unit.name} is now L2A: its Managing Director can see and act across all directorates.` : `${unit.name} is now L2B: its Managing Director works within this directorate only.`;
   });
 }
 

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Landing } from "@/components/landing/Landing";
+import { MembersCorner } from "@/components/landing/MembersCorner";
 import { getFilmsPage, getHeroOverride, getLandingConfig, getMenu, getPageVideos, getSiteImages } from "@/lib/data";
 import { visibleMenu } from "@/lib/menu";
 import { HERO_PAGES, heroSettingId, type HeroKey } from "@/lib/heroes";
@@ -42,6 +44,7 @@ export default async function HomePage() {
 
   return (
     <Landing
+      corner={<Suspense fallback={null}><MembersCorner /></Suspense>}
       slides={slides}
       renderedAt={config.at}
       categories={config.categories.filter((c) => !c.hidden)}
