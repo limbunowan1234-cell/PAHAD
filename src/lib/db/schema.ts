@@ -138,6 +138,24 @@ export const SCHEMA: Record<TableName, Record<string, ColType>> = {
     sent_at: "text", khabar_url: "text", created_at: "text", updated_at: "text",
   },
   birthdays: { id: "text", name: "text", role: "text", photo: "text", month: "int", day: "int", note: "text", active: "bool", created_at: "text" },
+  vr_volunteers: {
+    id: "text", vr_id: "text", status: "text", name: "text", email: "text", phone: "text", district: "text", locality: "text", age_group: "text", gender: "text",
+    occupation: "text", qualifications: "text", skills: "text", languages: "text", interests: "text", availability: "text", availability_status: "text", available_until: "text",
+    emergency_name: "text", emergency_phone: "text", member_no: "text", consent_share: "bool", consent_at: "text", motivation: "text", internal_notes: "text",
+    reviewed_by: "text", reviewed_at: "text", reject_reason: "text", created_at: "text", updated_at: "text",
+  },
+  vr_organisations: {
+    id: "text", name: "text", category: "text", contact_person: "text", email: "text", phone: "text", district: "text", address: "text", website: "text", registration_no: "text",
+    focus: "text", status: "text", public_listing: "bool", decision_note: "text", reviewed_by: "text", reviewed_at: "text", created_at: "text",
+  },
+  vr_requests: {
+    id: "text", ref: "text", source: "text", org_id: "text", org_name: "text", contact_name: "text", email: "text", phone: "text", title: "text", description: "text", district: "text",
+    location: "text", start_date: "text", end_date: "text", volunteers_needed: "int", skills_needed: "text", status: "text", decision_note: "text", decided_by: "text", decided_at: "text",
+    token_hash: "text", created_by: "text", created_at: "text", updated_at: "text",
+  },
+  vr_deployments: {
+    id: "text", request_id: "text", volunteer_id: "text", role: "text", status: "text", hours: "int", feedback: "text", assigned_by: "text", created_at: "text", updated_at: "text",
+  },
 };
 
 const SQL_TYPE: Record<ColType, string> = { text: "TEXT NOT NULL DEFAULT ''", bool: "BOOLEAN NOT NULL DEFAULT false", int: "INTEGER NOT NULL DEFAULT 0" };
@@ -159,6 +177,8 @@ export function createTableSQL(): string[] {
   statements.push(
     "CREATE UNIQUE INDEX IF NOT EXISTS users_email_idx ON users (lower(email))",
     "CREATE UNIQUE INDEX IF NOT EXISTS posts_slug_idx ON posts (slug)",
+    "CREATE INDEX IF NOT EXISTS vr_volunteers_status_idx ON vr_volunteers (status)",
+    "CREATE INDEX IF NOT EXISTS vr_deployments_request_idx ON vr_deployments (request_id)",
     "CREATE UNIQUE INDEX IF NOT EXISTS pages_slug_idx ON pages (slug)",
     "UPDATE pages SET format = 'standard' WHERE format = ''",
     "CREATE INDEX IF NOT EXISTS posts_type_status_idx ON posts (type, status)",

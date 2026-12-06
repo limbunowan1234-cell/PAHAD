@@ -91,6 +91,7 @@ export const BUILT_IN_PAGES: { label: string; href: string }[] = [
   { label: "Gallery", href: "/gallery" },
   { label: "Partners", href: "/partners" },
   { label: "Ways to Get Involved", href: "/get-involved" },
+  { label: "SOCH Volunteer Reserve", href: "/soch" },
   { label: "Membership", href: "/membership" },
   { label: "Training (members)", href: "/training" },
   { label: "Send us your news", href: "/submit-news" },

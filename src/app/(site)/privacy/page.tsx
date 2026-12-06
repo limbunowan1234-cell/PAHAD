@@ -40,6 +40,9 @@ export default function PrivacyPage() {
         <h2>Third-party services</h2>
         <p>Links to social platforms and partner websites are governed by their own terms and privacy practices.</p>
 
+        <h2 id="soch-volunteers" className="scroll-mt-24">SOCH Volunteer Reserve</h2>
+        <p>When you register as a volunteer at <Link href="/soch" className="underline">/soch</Link>, SOCH (PAHAD&apos;s Directorate of Volunteerism &amp; Community Development) keeps your contact details, district, skills, interests, availability and emergency contact to coordinate volunteering. These records are kept separately from PAHAD membership. Only SOCH&apos;s managers and coordinators can see your contact details, and every action on your record is logged.</p>
+        <p>Organisations that ask SOCH for volunteers never get access to the volunteer list. SOCH shares your name and phone number with an organisation only if you agreed to it when registering, and only for a programme SOCH has placed you on. To correct or delete your volunteer record, contact us.</p>
         <h2 id="pahad-plus" className="scroll-mt-24">PAHAD+ app</h2>
         <p>PAHAD+ is PAHAD&apos;s community app (at <Link href="/plus" className="underline">/plus</Link> and on Google Play). PAHAD+ accounts are separate from PAHAD member and administrator accounts.</p>
         <ul>

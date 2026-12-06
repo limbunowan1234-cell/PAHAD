@@ -5,6 +5,7 @@ import path from "node:path";
 import { neon } from "@neondatabase/serverless";
 import type { TableName, Tables } from "../types";
 import { createTableSQL, SCHEMA } from "./schema";
+import { SOCH_UNIT_ID, SOCH_UNIT_NAME } from "../soch";
 import {
   DEFAULT_DIRECTORATES, DEV_ACCOUNTS, DEV_PASSWORD, OLD_SHARED_HISTORY_TITLE, SHARED_HISTORY_POST, seedMedia, seedPartners, seedPosts, seedTasks, seedUnits,
   seedTeamMembers, type DbShape,
@@ -47,6 +48,13 @@ function postgresBackend(url: string): Backend {
       // ---- Structure: the six Directorates become units; names stored earlier become unit ids.
       const [{ dirs }] = (await sql.query("SELECT count(*)::int AS dirs FROM units WHERE kind = 'directorate'")) as { dirs: number }[];
       if (dirs === 0) for (const u of seedUnits()) await rawInsert("units", u);
+      // ---- SOCH (Directorate of Volunteerism & Community Development), once: it runs the Volunteer Reserve.
+      const sochMarker = "migration:soch-directorate";
+      if (!((await sql.query("SELECT id FROM settings WHERE id = $1", [sochMarker])) as unknown[]).length) {
+        const [{ n }] = (await sql.query("SELECT count(*)::int AS n FROM units WHERE id = $1 OR (kind = 'directorate' AND name ILIKE '%soch%')", [SOCH_UNIT_ID])) as { n: number }[];
+        if (n === 0) await rawInsert("units", { id: SOCH_UNIT_ID, kind: "directorate", name: SOCH_UNIT_NAME, parent_id: "", active: true, status: "", access: "", sort: 7, created_at: new Date().toISOString() });
+        await rawInsert("settings", { id: sochMarker, value: new Date().toISOString(), updated_by: "system", created_at: new Date().toISOString() });
+      }
       // One-time: make the supplied carousel roster available in Our Team without replacing existing profiles.
       const teamSeedMarker = "migration:team-carousel-defaults-v1";
       const teamSeedDone = (await sql.query("SELECT id FROM settings WHERE id = $1", [teamSeedMarker])) as unknown[];
@@ -190,7 +198,7 @@ function fileBackend(): Backend {
       })),
       settings: [{ id: "migration:team-carousel-defaults-v1", value: new Date().toISOString(), updated_by: "system", created_at: new Date().toISOString() }],
       activity: [],
-      notifications: [], finance: [], finance_requests: [], outbox: [], units: seedUnits(), meetings: [], resolutions: [], circulars: [], pages: [], translations: [], birthdays: [], news_tips: [],
+      notifications: [], finance: [], finance_requests: [], outbox: [], units: seedUnits(), meetings: [], resolutions: [], circulars: [], pages: [], translations: [], birthdays: [], news_tips: [], vr_volunteers: [], vr_organisations: [], vr_requests: [], vr_deployments: [],
       videos: [], featured: [], polls: [], poll_voters: [], poll_receipts: [], ballots: [], password_resets: [],
       plus_users: [], plus_tokens: [], plus_posts: [], plus_flags: [], plus_blocks: [], approvals: [], plus_passes: [], plus_likes: [], plus_saves: [], plus_push: [], plus_organisers: [], plus_orders: [], plus_payouts: [], plus_follows: [], plus_supports: [], plus_notifications: [],
     };
@@ -215,6 +223,13 @@ function fileBackend(): Backend {
           }
         }
       }
+    }
+    if (!data.settings.some((x) => x.id === "migration:soch-directorate")) {
+      if (!data.units.some((u) => u.id === SOCH_UNIT_ID || (u.kind === "directorate" && /soch/i.test(u.name)))) {
+        data.units.push({ id: SOCH_UNIT_ID, kind: "directorate", name: SOCH_UNIT_NAME, parent_id: "", active: true, status: "", access: "", sort: 7, created_at: new Date().toISOString() } as (typeof data.units)[number]);
+      }
+      data.settings.push({ id: "migration:soch-directorate", value: new Date().toISOString(), updated_by: "system", created_at: new Date().toISOString() });
+      changed = true;
     }
     if (!data.units.some((u) => u.kind === "directorate")) {
       data.units.push(...seedUnits());

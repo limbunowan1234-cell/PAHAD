@@ -195,6 +195,9 @@ export const DEFAULT_DIRECTORATES: Directorate[] = [
   { id: "artha", code: "06", name: "ARTHA", fullName: "Administration, Resources, Treasury, Human Capital & Advancement", area: "Operations & Resources", style: "artha", href: "/transparency", action: "Open", hidden: false,
     summary: "Managing budgets, supplies, staff support, and smooth day-to-day operations.",
     focus: ["Careful, transparent budgets", "Supporting the people who do the work", "Smooth day-to-day running"] },
+  { id: "soch", code: "07", name: "SOCH", fullName: "Shaping Our Community Happiness", area: "Volunteerism & Community Development", style: "neev", href: "/soch", action: "Join the Volunteer Reserve", hidden: false,
+    summary: "Mobilising people and strengthening communities through the SOCH Volunteer Reserve.",
+    focus: ["Registering and training volunteers", "Mobilising volunteers for programmes and emergencies", "Supporting partner organisations with volunteers"] },
 ];
 
 export function sanitizeDirectorate(input: unknown): Directorate | null {

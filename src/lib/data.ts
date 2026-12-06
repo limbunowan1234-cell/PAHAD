@@ -351,3 +351,20 @@ export async function getDirectorates(): Promise<Directorate[]> {
   cacheTag("settings");
   return parseDirectorates((await db.get("settings", DIRECTORATES_SETTING))?.value);
 }
+
+// ------------------------------------------------------------------ SOCH Volunteer Reserve (public page: counts and listed partners only)
+export async function getSochPublic() {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("soch");
+  const [volunteers, orgs, intake] = await Promise.all([db.all("vr_volunteers"), db.all("vr_organisations"), db.get("settings", "vr:intake")]);
+  const active = volunteers.filter((v) => v.status === "active");
+  const approved = orgs.filter((o) => o.status === "approved");
+  return {
+    volunteers: active.length,
+    organisations: approved.length,
+    districts: new Set(active.map((v) => v.district)).size,
+    intakeOpen: intake?.value !== "off",
+    partners: approved.filter((o) => o.public_listing).map((o) => ({ id: o.id, name: o.name, category: o.category, district: o.district, focus: o.focus, website: o.website })),
+  };
+}

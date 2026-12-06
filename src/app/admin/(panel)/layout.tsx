@@ -7,6 +7,7 @@ import { can, canEditBanners, canEditModules, canManageMenu, canView, financeAcc
 import { phaseOf } from "@/lib/polls";
 import { usingCloudStorage } from "@/lib/storage";
 import { canApprovePublic, canModeratePlus, canVerifyPlusPost } from "@/lib/plus/access";
+import { canManageVr, canViewVr } from "@/lib/soch";
 
 const NAV: { key: NavKey; label: string; href: string; perm: Permission }[] = [
   { key: "dashboard", label: "Dashboard", href: "/admin", perm: "dashboard.view" },
@@ -35,6 +36,7 @@ const NAV: { key: NavKey; label: string; href: string; perm: Permission }[] = [
   { key: "voting", label: "Voting", href: "/admin/voting", perm: "dashboard.view" },
   { key: "circulars", label: "Circulars", href: "/admin/circulars", perm: "circulars.view" },
   { key: "structure", label: "Structure", href: "/admin/structure", perm: "structure.view" },
+  { key: "soch", label: "SOCH Volunteers", href: "/admin/soch", perm: "dashboard.view" }, // SOCH-VR: see lib/soch access rules
   { key: "plus", label: "PAHAD+", href: "/admin/plus", perm: "dashboard.view" }, // President, assigned verifiers; SYS views
   { key: "approvals", label: "Approvals", href: "/admin/approvals", perm: "dashboard.view" }, // President, assigned approvers; SYS views
   { key: "team", label: "Admin Team", href: "/admin/team", perm: "team.view" },
@@ -44,7 +46,7 @@ const NAV: { key: NavKey; label: string; href: string; perm: Permission }[] = [
 
 async function Shell({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const [tasks, submissions, posts, members, notes, finance, videos, myBallots, myReceipts, plusQueue, approvals, newsQueue] = await Promise.all([
+  const [tasks, submissions, posts, members, notes, finance, videos, myBallots, myReceipts, plusQueue, approvals, newsQueue, vrApplied, vrRequests, vrOrgs] = await Promise.all([
     db.findBy("tasks", "assigned_to", user.id),
     can(user.role, "submissions.view") ? db.findBy("submissions", "status", "new") : Promise.resolve([]),
     can(user.role, "content.publish") ? db.findBy("posts", "status", "pending") : Promise.resolve([]),
@@ -57,6 +59,9 @@ async function Shell({ children }: { children: React.ReactNode }) {
     canModeratePlus(user) ? db.findBy("plus_posts", "status", "unverified") : Promise.resolve([]),
     canApprovePublic(user) ? db.findBy("approvals", "status", "pending") : Promise.resolve([]),
     can(user.role, "news.review") ? db.findBy("news_tips", "status", "new") : Promise.resolve([]),
+    canManageVr(user) ? db.findBy("vr_volunteers", "status", "applied") : Promise.resolve([]),
+    canManageVr(user) ? db.findBy("vr_requests", "status", "submitted") : Promise.resolve([]),
+    canManageVr(user) ? db.findBy("vr_organisations", "status", "pending") : Promise.resolve([]),
   ]);
   // Open polls this member can still vote in.
   const votedIn = new Set(myReceipts.map((r) => r.poll_id));
@@ -74,12 +79,13 @@ async function Shell({ children }: { children: React.ReactNode }) {
     plus: plusQueue.filter((p) => canVerifyPlusPost(user, p)).length,
     approvals: approvals.length,
     news: newsQueue.length,
+    soch: vrApplied.length + vrRequests.length + vrOrgs.length,
   };
   const sys = user.role === "sysadmin";
   const showPlus = canModeratePlus(user) || sys;
   const showApprovals = canApprovePublic(user) || sys;
   const showVideos = canView(user.role, "videos.manage") || canSubmitVideos(user);
-  const items = NAV.filter((n) => canView(user.role, n.perm) && (n.key !== "finance" || financeAccess(user) !== "none") && (n.key !== "videos" || showVideos) && (!["menu", "translations"].includes(n.key) || canManageMenu(user) || user.role === "sysadmin") && (n.key !== "heroes" || canEditBanners(user) || user.role === "sysadmin") && (!["frame", "tatwa", "eventsPage"].includes(n.key) || canEditModules(user) || user.role === "sysadmin") && (n.key !== "plus" || showPlus) && (n.key !== "approvals" || showApprovals)).map(({ key, label, href }) => ({ key, label, href, badge: badges[key] }));
+  const items = NAV.filter((n) => canView(user.role, n.perm) && (n.key !== "finance" || financeAccess(user) !== "none") && (n.key !== "videos" || showVideos) && (!["menu", "translations"].includes(n.key) || canManageMenu(user) || user.role === "sysadmin") && (n.key !== "heroes" || canEditBanners(user) || user.role === "sysadmin") && (!["frame", "tatwa", "eventsPage"].includes(n.key) || canEditModules(user) || user.role === "sysadmin") && (n.key !== "plus" || showPlus) && (n.key !== "approvals" || showApprovals) && (n.key !== "soch" || canViewVr(user))).map(({ key, label, href }) => ({ key, label, href, badge: badges[key] }));
 
   return (
     <div className="lg:flex">

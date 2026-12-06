@@ -720,6 +720,116 @@ export type OutboxItem = {
   created_at: string;
 };
 
+// ------------------------------------------------------------------ SOCH Volunteer Reserve (SOCH-VR)
+/**
+ * A volunteer in the SOCH Volunteer Reserve. Separate from PAHAD membership: own records, own SOCH-VR ID,
+ * own status. vr_id is given only when the application is approved (SOCH-VR-0001 …) and never reused.
+ */
+export type VrVolunteer = {
+  id: string;
+  vr_id: string;
+  status: "applied" | "active" | "inactive" | "suspended" | "rejected";
+  name: string;
+  email: string;
+  phone: string;
+  district: string;
+  locality: string;
+  age_group: string;
+  gender: string;
+  occupation: string;
+  qualifications: string;
+  /** Comma-separated skill keys. */
+  skills: string;
+  languages: string;
+  /** Comma-separated focus areas. */
+  interests: string;
+  /** Comma-separated: weekdays, weekends, evenings, emergencies. */
+  availability: string;
+  /** available | limited | unavailable (updated by SOCH or on the volunteer's request). */
+  availability_status: string;
+  available_until: string;
+  emergency_name: string;
+  emergency_phone: string;
+  /** PAHAD member number, if the person says they are one. Only noted; it does not link or merge the records. */
+  member_no: string;
+  /** The volunteer agreed SOCH may share their name and phone with a partner organisation for a deployment they accept. */
+  consent_share: boolean;
+  consent_at: string;
+  motivation: string;
+  internal_notes: string;
+  reviewed_by: string;
+  reviewed_at: string;
+  reject_reason: string;
+  created_at: string;
+  updated_at: string;
+};
+
+/** An organisation registered with SOCH (empanelment). Organisations never see the volunteer database. */
+export type VrOrganisation = {
+  id: string;
+  name: string;
+  category: string;
+  contact_person: string;
+  email: string;
+  phone: string;
+  district: string;
+  address: string;
+  website: string;
+  registration_no: string;
+  focus: string;
+  status: "pending" | "approved" | "rejected" | "suspended";
+  /** Shown on the public SOCH page as a partner (only approved organisations, when SOCH switches it on). */
+  public_listing: boolean;
+  decision_note: string;
+  reviewed_by: string;
+  reviewed_at: string;
+  created_at: string;
+};
+
+/** A request for volunteers: internal (a PAHAD programme) or external (an organisation). SOCH reviews every one. */
+export type VrRequest = {
+  id: string;
+  /** SOCH-REQ-2026-0001 */
+  ref: string;
+  source: "internal" | "external";
+  org_id: string;
+  org_name: string;
+  contact_name: string;
+  email: string;
+  phone: string;
+  title: string;
+  description: string;
+  district: string;
+  location: string;
+  start_date: string;
+  end_date: string;
+  volunteers_needed: number;
+  skills_needed: string;
+  status: "submitted" | "under_review" | "approved" | "rejected" | "fulfilled" | "closed" | "cancelled";
+  decision_note: string;
+  decided_by: string;
+  decided_at: string;
+  /** SHA-256 of the private status-tracking code given to an external requester. */
+  token_hash: string;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
+/** One volunteer placed on one request. */
+export type VrDeployment = {
+  id: string;
+  request_id: string;
+  volunteer_id: string;
+  role: string;
+  status: "invited" | "confirmed" | "declined" | "deployed" | "completed" | "no_show" | "cancelled";
+  hours: number;
+  feedback: string;
+  assigned_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Tables = {
   users: User;
   posts: Post;
@@ -766,5 +876,9 @@ export type Tables = {
   translations: Translation;
   birthdays: Birthday;
   news_tips: NewsTip;
+  vr_volunteers: VrVolunteer;
+  vr_organisations: VrOrganisation;
+  vr_requests: VrRequest;
+  vr_deployments: VrDeployment;
 };
 export type TableName = keyof Tables;
