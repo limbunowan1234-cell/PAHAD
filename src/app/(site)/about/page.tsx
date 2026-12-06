@@ -9,6 +9,13 @@ import { CtaBand, PageHero, SectionHeading, TextLink } from "@/components/site/u
 import { pageMetadata } from "@/lib/seo";
 import { PageFeatures } from "@/components/site/PageFeatures";
 
+
+const WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight"];
+/** "seven", or "Seven" at the start of a line. */
+const countWord = (n: number, capital = false) => {
+  const w = WORDS[n] ?? String(n);
+  return capital ? w[0].toUpperCase() + w.slice(1) : w;
+};
 export const metadata: Metadata = pageMetadata({
   title: "About PAHAD",
   description:
@@ -20,6 +27,7 @@ const cinzel = Cinzel({ variable: "--font-cinzel", subsets: ["latin"], weight: [
 
 export default async function AboutPage() {
   const directorates = (await getDirectorates()).filter((d) => !d.hidden);
+  const shown = directorates.length;
   return (
     <>
       <PageHero
@@ -46,9 +54,9 @@ export default async function AboutPage() {
         </div>
       </section>
 
-      {/* The six directorates as a book (Admin → Home Page → Directorates book) */}
+      {/* The directorates as a book (Admin → Home Page → Directorates book) */}
       <div className={cinzel.variable}>
-        <DirectorateShowcase items={directorates} explore={{ kicker: "Six directorates · One Himalayan framework", title: "Our six directorates" }} />
+        <DirectorateShowcase items={directorates} explore={{ kicker: `${countWord(shown, true)} directorates · One Himalayan framework`, title: `Our ${countWord(shown)} directorates` }} />
       </div>
 
       <section className="bg-sand py-20 lg:py-24">
