@@ -6,6 +6,7 @@ import { neon } from "@neondatabase/serverless";
 import type { TableName, Tables } from "../types";
 import { createTableSQL, SCHEMA } from "./schema";
 import { SOCH_UNIT_ID, SOCH_UNIT_NAME } from "../soch";
+import { addSochCard, DIRECTORATES_SETTING } from "../landing";
 import {
   DEFAULT_DIRECTORATES, DEV_ACCOUNTS, DEV_PASSWORD, OLD_SHARED_HISTORY_TITLE, SHARED_HISTORY_POST, seedMedia, seedPartners, seedPosts, seedTasks, seedUnits,
   seedTeamMembers, type DbShape,
@@ -54,6 +55,14 @@ function postgresBackend(url: string): Backend {
         const [{ n }] = (await sql.query("SELECT count(*)::int AS n FROM units WHERE id = $1 OR (kind = 'directorate' AND name ILIKE '%soch%')", [SOCH_UNIT_ID])) as { n: number }[];
         if (n === 0) await rawInsert("units", { id: SOCH_UNIT_ID, kind: "directorate", name: SOCH_UNIT_NAME, parent_id: "", active: true, status: "", access: "", sort: 7, created_at: new Date().toISOString() });
         await rawInsert("settings", { id: sochMarker, value: new Date().toISOString(), updated_by: "system", created_at: new Date().toISOString() });
+      }
+      // ---- SOCH card on the home page, once (only matters when the directorate cards were saved before SOCH existed).
+      const sochCardMarker = "migration:soch-home-card";
+      if (!((await sql.query("SELECT id FROM settings WHERE id = $1", [sochCardMarker])) as unknown[]).length) {
+        const saved = (await sql.query("SELECT value FROM settings WHERE id = $1", [DIRECTORATES_SETTING])) as { value: string }[];
+        const next = saved.length ? addSochCard(saved[0].value) : null;
+        if (next) await sql.query("UPDATE settings SET value = $1 WHERE id = $2", [next, DIRECTORATES_SETTING]);
+        await rawInsert("settings", { id: sochCardMarker, value: next ? "added" : "skipped", updated_by: "system", created_at: new Date().toISOString() });
       }
       // One-time: make the supplied carousel roster available in Our Team without replacing existing profiles.
       const teamSeedMarker = "migration:team-carousel-defaults-v1";
@@ -229,6 +238,13 @@ function fileBackend(): Backend {
         data.units.push({ id: SOCH_UNIT_ID, kind: "directorate", name: SOCH_UNIT_NAME, parent_id: "", active: true, status: "", access: "", sort: 7, created_at: new Date().toISOString() } as (typeof data.units)[number]);
       }
       data.settings.push({ id: "migration:soch-directorate", value: new Date().toISOString(), updated_by: "system", created_at: new Date().toISOString() });
+      changed = true;
+    }
+    if (!data.settings.some((x) => x.id === "migration:soch-home-card")) {
+      const saved = data.settings.find((x) => x.id === DIRECTORATES_SETTING);
+      const next = saved ? addSochCard(saved.value) : null;
+      if (saved && next) saved.value = next;
+      data.settings.push({ id: "migration:soch-home-card", value: next ? "added" : "skipped", updated_by: "system", created_at: new Date().toISOString() });
       changed = true;
     }
     if (!data.units.some((u) => u.kind === "directorate")) {

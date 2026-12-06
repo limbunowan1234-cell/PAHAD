@@ -200,6 +200,22 @@ export const DEFAULT_DIRECTORATES: Directorate[] = [
     focus: ["Registering and training volunteers", "Mobilising volunteers for programmes and emergencies", "Supporting partner organisations with volunteers"] },
 ];
 
+/**
+ * One-time: add the SOCH card to a home page whose directorate cards were already saved before SOCH existed.
+ * Returns the new saved value, or null when nothing should change (SOCH already there, list full, or unreadable).
+ */
+export function addSochCard(saved: string): string | null {
+  try {
+    const list = JSON.parse(saved);
+    if (!Array.isArray(list) || list.length >= MAX_DIRECTORATES) return null;
+    if (list.some((d) => d && (d.id === "soch" || d.href === "/soch"))) return null;
+    const soch = DEFAULT_DIRECTORATES.find((d) => d.id === "soch");
+    return soch ? JSON.stringify([...list, soch]) : null;
+  } catch {
+    return null;
+  }
+}
+
 export function sanitizeDirectorate(input: unknown): Directorate | null {
   if (!input || typeof input !== "object") return null;
   const r = input as Record<string, unknown>;
