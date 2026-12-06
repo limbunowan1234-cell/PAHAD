@@ -49,20 +49,21 @@ function postgresBackend(url: string): Backend {
       // ---- Structure: the six Directorates become units; names stored earlier become unit ids.
       const [{ dirs }] = (await sql.query("SELECT count(*)::int AS dirs FROM units WHERE kind = 'directorate'")) as { dirs: number }[];
       if (dirs === 0) for (const u of seedUnits()) await rawInsert("units", u);
+      // Claims a one-time step: true only for the one process that inserts the marker (builds run many at once).
+      const claimMarker = async (id: string) =>
+        ((await sql.query("INSERT INTO settings (id, value, updated_by, created_at) VALUES ($1, $2, 'system', $2) ON CONFLICT (id) DO NOTHING RETURNING id", [id, new Date().toISOString()])) as unknown[]).length > 0;
       // ---- SOCH (Directorate of Volunteerism & Community Development), once: it runs the Volunteer Reserve.
       const sochMarker = "migration:soch-directorate";
-      if (!((await sql.query("SELECT id FROM settings WHERE id = $1", [sochMarker])) as unknown[]).length) {
+      if (await claimMarker(sochMarker)) {
         const [{ n }] = (await sql.query("SELECT count(*)::int AS n FROM units WHERE id = $1 OR (kind = 'directorate' AND name ILIKE '%soch%')", [SOCH_UNIT_ID])) as { n: number }[];
-        if (n === 0) await rawInsert("units", { id: SOCH_UNIT_ID, kind: "directorate", name: SOCH_UNIT_NAME, parent_id: "", active: true, status: "", access: "", sort: 7, created_at: new Date().toISOString() });
-        await rawInsert("settings", { id: sochMarker, value: new Date().toISOString(), updated_by: "system", created_at: new Date().toISOString() });
+        if (n === 0) await sql.query("INSERT INTO units (id, kind, name, parent_id, active, status, access, sort, created_at) VALUES ($1, 'directorate', $2, '', true, '', '', 7, $3) ON CONFLICT (id) DO NOTHING", [SOCH_UNIT_ID, SOCH_UNIT_NAME, new Date().toISOString()]);
       }
       // ---- SOCH card on the home page, once (only matters when the directorate cards were saved before SOCH existed).
       const sochCardMarker = "migration:soch-home-card";
-      if (!((await sql.query("SELECT id FROM settings WHERE id = $1", [sochCardMarker])) as unknown[]).length) {
+      if (await claimMarker(sochCardMarker)) {
         const saved = (await sql.query("SELECT value FROM settings WHERE id = $1", [DIRECTORATES_SETTING])) as { value: string }[];
         const next = saved.length ? addSochCard(saved[0].value) : null;
         if (next) await sql.query("UPDATE settings SET value = $1 WHERE id = $2", [next, DIRECTORATES_SETTING]);
-        await rawInsert("settings", { id: sochCardMarker, value: next ? "added" : "skipped", updated_by: "system", created_at: new Date().toISOString() });
       }
       // One-time: make the supplied carousel roster available in Our Team without replacing existing profiles.
       const teamSeedMarker = "migration:team-carousel-defaults-v1";
